@@ -216,3 +216,61 @@ ${pill(R + 165, 260, "preview → confirm → up to 200", { cls: "pill ok" })}`)
   ];
   return svg(lesson.title, chartSvg + panels.join("") + example(R, 380), { cls: "ladder" });
 }
+
+// ---------- bKash checkout: the student's phone, the server's receipt roll, and the access pass ----------
+export function checkout(lesson) {
+  const P = (s, inner) => `<g${at(s)}>${inner}</g>`;
+  const cx = 119; // middle of the phone screen
+  const btn = (y, label, cls = "co-btn") => `<rect class="${cls}" x="44" y="${y}" width="150" height="34" rx="9"/>${text(cx, y + 22, label, { cls: "lbl sm co-btn-t", anchor: "middle" })}`;
+  const field = (y, label, value) => `${text(46, y, label, { cls: "tiny dim" })}${box(44, y + 6, 150, 30, { cls: "card", rx: 7 })}${text(54, y + 26, value, { cls: "code" })}`;
+
+  // The phone: one screen per step.
+  const plans = [["1 course", "30 days"], ["3 courses", "90 days"], ["All courses", "180 days"]];
+  const screens = [
+    P(0, `${text(46, 74, "Choose a plan", { cls: "lbl" })}
+${plans.map(([a, b], j) => `${box(44, 88 + j * 50, 150, 42, { rx: 9, cls: "card", tone: j === 1 ? TONES.blue : undefined })}${text(56, 106 + j * 50, a, { cls: "lbl sm" })}${text(56, 122 + j * 50, b, { cls: "tiny dim" })}${j === 1 ? `<circle class="co-dot" cx="180" cy="${109 + j * 50}" r="5"/>` : ""}`).join("")}
+${text(46, 266, "Pay with", { cls: "tiny dim" })}${["bKash", "Nagad", "Bank"].map((g, j) => `${box(44 + j * 51, 274, 46, 24, { rx: 12, cls: j ? "card" : "co-bk" })}${text(67 + j * 51, 290, g, { cls: `tiny${j ? "" : " co-bk-t"}`, anchor: "middle" })}`).join("")}
+${btn(318, "Continue")}`),
+    P(1, `<circle class="co-spin" cx="${cx}" cy="170" r="22"/>${text(cx, 222, "Opening bKash…", { cls: "lbl sm", anchor: "middle" })}${text(cx, 242, "a second or two", { cls: "tiny dim", anchor: "middle" })}`),
+    P(2, `<rect class="co-bk" x="36" y="50" width="166" height="44"/>${text(cx, 78, "bKash", { cls: "lbl co-bk-t", anchor: "middle" })}
+${text(46, 120, "Merchant", { cls: "tiny dim" })}${text(46, 138, "ieltsbd.co", { cls: "lbl sm" })}
+${text(46, 166, "Amount", { cls: "tiny dim" })}${text(46, 186, "BDT 2,500", { cls: "lbl" })}${text(192, 186, "example", { cls: "tiny dim", anchor: "end" })}
+${text(46, 216, "Wallet PIN", { cls: "tiny dim" })}${range(0, 4).map((k) => `<circle class="co-pin" cx="${58 + k * 22}" cy="236" r="6"/>`).join("")}
+${btn(318, "Confirm", "co-btn co-bk")}`),
+    P(3, `<circle class="co-ok" cx="${cx}" cy="140" r="30"/><path class="co-okmark" d="M${cx - 13} 140 l9 9 18 -19"/>
+${text(cx, 200, "Payment successful", { cls: "lbl sm", anchor: "middle" })}${text(cx, 222, "TrxID 9F4K2LQ7", { cls: "code", anchor: "middle" })}
+${icon("mail", 62, 266, 16, TONES.blue)}${text(76, 271, "receipt emailed", { cls: "tiny" })}`),
+    P(4, `${text(46, 74, "My subscriptions", { cls: "lbl" })}
+${["Listening", "Reading", "Writing"].map((c, j) => `${box(44, 88 + j * 48, 150, 40, { rx: 9, cls: "card" })}${text(56, 106 + j * 48, c, { cls: "lbl sm" })}${text(56, 121 + j * 48, "valid · 90 days", { cls: "tiny ok" })}`).join("")}
+${btn(318, "Start lesson 1")}`),
+    P(5, `${text(46, 74, "Nagad / bank", { cls: "lbl" })}${field(98, "Transaction ID", "8H2KQ1ZT")}${field(156, "Proof", "receipt.jpg")}
+${box(44, 222, 150, 30, { rx: 15, cls: "co-pending" })}${text(cx, 242, "pending review", { cls: "tiny strong", anchor: "middle" })}`),
+    P(6, `${box(44, 60, 150, 92, { cls: "card", rx: 9 })}${icon("play", cx, 106, 30, TONES.orange)}${text(46, 176, "Lesson 1 · Foundation", { cls: "tiny strong" })}
+<rect class="co-track" x="44" y="190" width="150" height="5" rx="2.5"/><rect class="co-played" x="44" y="190" width="40" height="5" rx="2.5"/>
+${checkRow(56, 236, "access valid")}`),
+  ];
+  const phone = `${box(24, 14, 190, 372, { cls: "screen", rx: 24 })}<rect class="co-notch" x="${cx - 24}" y="24" width="48" height="8" rx="4"/>${screens.join("")}`;
+
+  // The server, its bKash token, and a receipt roll that prints a line per call.
+  const server = `<g class="node"${act([0, 3, 4, 5])} style="--tone:${TONES.blue}">${box(254, 20, 212, 52, { tone: TONES.blue })}${icon("server", 276, 46, 18, TONES.blue)}${text(294, 44, "ieltsbd.co", { cls: "lbl" })}${text(294, 60, "PHP · CodeIgniter", { cls: "sub" })}</g>`;
+  const token = `<g${act(1)}>${box(254, 86, 212, 112, { cls: "panel", rx: 10 })}${icon("key", 274, 108, 16, TONES.yellow)}${text(290, 113, "bKash id_token", { cls: "lbl sm" })}
+${[["valid", "reuse it"], ["expired", "refresh it"], ["missing", "new grant"]].map(([a, b], j) => `${text(270, 140 + j * 22, a, { cls: "code dim" })}${text(340, 140 + j * 22, "→ " + b, { cls: "code" })}`).join("")}</g>`;
+  const roll = [[2, "create  sale · BDT"], [3, "execute paymentID"], [3, "status  0000 · paid"], [4, "enrol   +90 days"], [5, "manual  approved"], [6, "check   valid ✓"]];
+  const receipt = `<path class="co-paper" d="M254 212 H466 V376 l-10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -10 8 -10 -8 -12 8 Z"/>
+${text(268, 234, "server log", { cls: "tiny dim" })}<line class="co-tear" x1="266" x2="454" y1="242" y2="242"/>
+${roll.map(([s, t], k) => `<g${from(s)}><g${act(s)}>${text(268, 264 + k * 20, t, { cls: "code" })}</g></g>`).join("")}`;
+
+  // bKash, the admin (manual path) and the access pass on the right.
+  const bkash = `<g class="node"${act([1, 2, 3])} style="--tone:${TONES.pink}">${box(500, 20, 200, 52, { tone: TONES.pink })}${icon("globe", 522, 46, 18, TONES.pink)}${text(540, 44, "bKash API", { cls: "lbl" })}${text(540, 60, "tokenized checkout", { cls: "sub" })}</g>`;
+  const admin = `<g${from(5)}>${node(500, 110, 200, 52, "Admin", { icon: "user", tone: TONES.orange, sub: "checks the proof" })}${arrow(600, 164, 600, 210, { lit: 5 })}</g>`;
+  const pass = `${box(500, 212, 200, 172, { cls: "panel", rx: 12 })}${icon("lock", 522, 236, 16, TONES.green)}${text(538, 241, "Access pass", { cls: "lbl sm" })}
+<g${from(4)}>${text(516, 270, "3 courses", { cls: "lbl sm" })}${text(516, 302, "today", { cls: "tiny dim" })}${text(684, 302, "expiry", { cls: "tiny dim", anchor: "end" })}
+<rect class="co-track" x="516" y="310" width="168" height="10" rx="5"/><rect class="co-fill" x="516" y="310" width="168" height="10" rx="5"/></g>
+<g${at(5)}><g class="co-stamp" transform="rotate(-8 600 352)"><rect x="548" y="336" width="104" height="30" rx="5"/>${text(600, 356, "APPROVED", { cls: "lbl sm", anchor: "middle" })}</g></g>
+<g${at(6)}>${checkRow(526, 346, "before expiry")}${checkRow(526, 370, "after: locked", false)}</g>
+<g${at([0, 1, 2, 3])}>${text(600, 300, "no access yet", { cls: "tiny dim", anchor: "middle" })}</g>`;
+
+  const wires = `${arrow(216, 46, 252, 46, { lit: 0 })}${arrow(468, 40, 498, 40, { lit: [1, 2] })}${arrow(498, 56, 468, 56, { lit: 3 })}
+<g${at([1, 2])}>${arrow(216, 170, 252, 150, { lit: [1, 2] })}</g><g${from(4)}>${arrow(468, 300, 498, 300, { lit: [4, 5] })}</g>`;
+  return svg(lesson.title, phone + server + token + receipt + bkash + admin + pass + wires, { cls: "checkout" });
+}

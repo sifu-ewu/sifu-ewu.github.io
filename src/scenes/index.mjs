@@ -2,9 +2,9 @@
 import { isoScene } from "../iso.mjs";
 import { freeze } from "./kit.mjs";
 import { sequence, pipeline } from "./generic.mjs";
-import { scan, chart, vectors, chain, devices, bitmap, exam, ladder } from "./bespoke.mjs";
+import { scan, chart, vectors, chain, devices, bitmap, exam, ladder, checkout } from "./bespoke.mjs";
 
-const KINDS = { sequence, pipeline, scan, chart, vectors, chain, devices, bitmap, exam, ladder };
+const KINDS = { sequence, pipeline, scan, chart, vectors, chain, devices, bitmap, exam, ladder, checkout };
 const iso = (l) => isoScene({ label: `${l.title}: ${l.description}`, nodes: l.nodes, edges: l.edges, steps: l.steps });
 
 export function renderScene(lesson, { step } = {}) {

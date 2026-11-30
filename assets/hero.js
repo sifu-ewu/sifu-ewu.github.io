@@ -260,13 +260,14 @@
       t.addEventListener("click", () => open(t.dataset.tab));
       t.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); open(n.dataset.tab); } });
     });
-    // Phones cut the JSON to fit the screen; this opens the whole response (the hero then scrolls instead of folding).
-    const more = term.querySelector(".cv-more");
-    more?.addEventListener("click", () => {
-      const isOpen = term.classList.toggle("open");
-      more.setAttribute("aria-expanded", String(isOpen));
-      more.textContent = isOpen ? "show less ↑" : "show full response ↓";
-    });
+    // On short screens the JSON is cut to fit (CSS); mark it so the bottom fades only when there is more below.
+    const outs = [...term.querySelectorAll(".cv-out.json")];
+    const mark = (o) => { const cut = o.scrollHeight > o.clientHeight + 2; o.classList.toggle("cut", cut); o.classList.toggle("end", cut && o.scrollTop + o.clientHeight >= o.scrollHeight - 4); };
+    const markAll = () => outs.forEach(mark);
+    outs.forEach((o) => o.addEventListener("scroll", () => mark(o), { passive: true }));
+    addEventListener("resize", markAll);
+    document.fonts?.ready.then(markAll);
+    tabs.forEach((t) => t.addEventListener("click", () => requestAnimationFrame(markAll)));
     term.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
       const label = b.textContent;
       try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "copied"; setTimeout(() => (b.textContent = label), 1500); } catch (e) {}
@@ -290,5 +291,6 @@
     let asked = false;
     tabs.forEach((t) => t.addEventListener("click", () => { if (t.dataset.tab === "ask" && !asked) { asked = true; ask(0); } }));
     open("profile");
+    markAll();
   }
 })();

@@ -60,7 +60,6 @@ function apiConsole() {
   ${get("profile")}
   ${ask}
   ${get("stack")}
-  <button type="button" class="cv-more" aria-expanded="false">show full response ↓</button>
   <button type="button" class="copy cv-copy" data-copy="${esc(LINKS.email)}">copy email</button>
 </div>`;
 }
