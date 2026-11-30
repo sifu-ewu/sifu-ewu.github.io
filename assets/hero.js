@@ -260,6 +260,13 @@
       t.addEventListener("click", () => open(t.dataset.tab));
       t.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); open(n.dataset.tab); } });
     });
+    // Phones cut the JSON to fit the screen; this opens the whole response (the hero then scrolls instead of folding).
+    const more = term.querySelector(".cv-more");
+    more?.addEventListener("click", () => {
+      const isOpen = term.classList.toggle("open");
+      more.setAttribute("aria-expanded", String(isOpen));
+      more.textContent = isOpen ? "show less ↑" : "show full response ↓";
+    });
     term.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
       const label = b.textContent;
       try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "copied"; setTimeout(() => (b.textContent = label), 1500); } catch (e) {}

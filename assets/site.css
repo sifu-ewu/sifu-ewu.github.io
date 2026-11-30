@@ -280,6 +280,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .qa dd { margin: 0; color: #e8ebff; }
 .js .qa, html:not(.js) .ask-live, html:not(.js) .cv-copy { display: none; }
 .cv-copy { position: absolute; right: 10px; bottom: 10px; }
+.cv-more { display: none; position: absolute; left: 8px; bottom: 6px; font: 600 11.5px var(--mono); color: #8ff0e1; background: none; border: 0; padding: 4px; cursor: pointer; }
+/* Where the hero is too tall to fold (it scrolls away instead), the top bar shows the name only once the hero is gone. */
+.home .topbar .brand span { transition: opacity .25s; }
+.js:not(.fold):not(.folded) .home .topbar .brand span { opacity: 0; }
 .cvterm { position: relative; }
 @keyframes typein { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .scene-switch { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 2px; padding: 3px; background: rgba(14, 22, 96, .85); border: 1px solid rgba(255, 255, 255, .2); border-radius: 6px; }
@@ -545,7 +549,22 @@ html:not(.js) .controls, html:not(.js) .hint, html:not(.js) .progress { display:
   .lesson { padding: 10px; }
   .stage { padding: 12px; }
   .timeline .t { display: none; }
-  .hero-inner { padding: 88px 0 96px; }
+  /* Phones: the hero fits one screen so the fold runs here too. The JSON is cut to the space that's left,
+     with a button to open the whole response. */
+  .hero-inner { padding: 70px 0 58px; }
+  .hero-kicker { font-size: 12px; padding: 5px 10px; }
+  .wordmark { font-size: clamp(2rem, 10.2vw, 2.6rem); margin: 10px 0 12px; }
+  .hero-lead { font-size: 12.5px; line-height: 1.55; padding: 9px 12px; margin-bottom: 14px; }
+  .cvterm { font-size: 12px; line-height: 1.5; }
+  .cv-tabs button { flex: 1; justify-content: center; gap: 5px; padding: 9px 6px; font-size: 12px; }
+  .cv-tabs .m { font-size: 9px; padding: 2px 4px; }
+  .cv-panel { padding: 10px 12px 38px; }
+  .js .cvterm:not(.open) .cv-out.json { max-height: max(60px, calc(100svh - 500px)); overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent); mask-image: linear-gradient(to bottom, #000 65%, transparent); }
+  .js .cv-more { display: block; }
+  .cvterm:has(#cv-ask.active) .cv-more { display: none; }
+  .ask-out { min-height: 3.2em; font-size: 12.5px; }
+  .chip { font-size: 11.5px; padding: 4px 9px; }
   .cv-out li { grid-template-columns: 58px minmax(0, 1fr); gap: 2px 10px; font-size: 12.5px; }
   .cv-out .c-stat { grid-column: 2; text-align: left; white-space: normal; }
   .cv-tour { display: none; }
