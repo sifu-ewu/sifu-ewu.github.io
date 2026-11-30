@@ -181,10 +181,9 @@ export function lessonPage(lesson) {
 </aside>
 <main id="main" class="lesson" data-stepper data-keys>
   <section class="stage">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#${chapter.id}">${esc(chapter.title)}</a></li></ol></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#${chapter.id}">${esc(chapter.title)}</a></li><li aria-current="page">${index + 1} of ${chapter.lessons.length}</li></ol></nav>
     <div class="stage-head">
       <div>
-        <p class="kicker">Lesson ${index + 1} of ${chapter.lessons.length} · ${esc(chapter.title)}</p>
         <h1>${esc(lesson.title)}</h1>
         <p class="lede">${esc(lesson.lede)}</p>
       </div>
