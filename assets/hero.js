@@ -212,7 +212,7 @@
     const update = () => {
       // The fold pins the hero to the screen, so it is only used when everything in the hero fits on it
       // (on a short phone screen the hero simply scrolls like the rest of the page).
-      const fits = inner.offsetHeight + 40 <= innerHeight;
+      const fits = inner.offsetHeight + 40 <= innerHeight; // inner includes the padding that clears the scene buttons
       root.classList.toggle("fold", fits);
       if (!fits) { hero.style.clipPath = ""; root.classList.remove("folding"); root.classList.toggle("folded", scrollY > hero.offsetHeight - 60); return; } // past the hero: solid top bar
       const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.6))), e = ease(p);
@@ -228,6 +228,9 @@
     };
     addEventListener("scroll", update, { passive: true });
     addEventListener("resize", update);
+    // Re-check when the hero changes size, e.g. when the web fonts arrive and the text gets taller.
+    if ("ResizeObserver" in window) new ResizeObserver(update).observe(inner);
+    document.fonts?.ready.then(update);
     update();
     brand.addEventListener("click", (ev) => { if (root.classList.contains("folded")) { ev.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); } });
   }
