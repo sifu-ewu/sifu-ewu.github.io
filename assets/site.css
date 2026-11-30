@@ -346,6 +346,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .tour-body { display: grid; gap: 16px; min-width: 0; }
 .work-diagram { margin: 0; }
 .work-diagram img { display: block; width: 100%; height: auto; border-radius: 16px; }
+/* The diagram follows the theme: the light copy by default, the dark one when the page is dark (OS setting or toggle). */
+.work-diagram .wd-dark { display: none; }
+:root[data-theme="dark"] .work-diagram .wd-light { display: none; }
+:root[data-theme="dark"] .work-diagram .wd-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .work-diagram .wd-light { display: none; }
+  :root:not([data-theme="light"]) .work-diagram .wd-dark { display: block; }
+}
 .lesson-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .lesson-card { display: grid; grid-template-rows: auto 1fr; height: 100%; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--paper); color: var(--ink); text-decoration: none; transition: transform .2s, border-color .2s, box-shadow .2s; }
 .lesson-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--shadow); }

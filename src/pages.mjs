@@ -5,7 +5,7 @@ import { MINIS } from "./scenes/mini.mjs";
 import { esc, map } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
 import { renderScene } from "./scenes/index.mjs";
-import { readFileSync } from "node:fs";
+import { readDiagram, lightName } from "./diagrams.mjs";
 import { layout, abs, ogPath, personRef, personNode, paperNode, logo } from "./layout.mjs";
 
 export const BUILD_DATE = new Date().toLocaleDateString("sv"); // local YYYY-MM-DD
@@ -19,9 +19,11 @@ const mail = `mailto:${LINKS.email}`;
 
 // A chapter's animated overview, shared with the GitHub profile README (copied by tools/sync-diagrams.mjs).
 function workDiagram(file) {
-  const svg = readFileSync(new URL(`../assets/diagrams/${file}`, import.meta.url), "utf8");
+  const svg = readDiagram(file);
   const [, w, h] = /width="(\d+)" height="(\d+)"/.exec(svg), [, alt] = /<title[^>]*>([^<]*)<\/title>/.exec(svg);
-  return `<figure class="work-diagram"><img src="/assets/diagrams/${file}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${alt}"></figure>`;
+  // Both themes ship; CSS shows the one that matches (only that one is downloaded, the other stays display:none).
+  const img = (src, cls, a) => `<img class="${cls}" src="/assets/diagrams/${src}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${a}">`;
+  return `<figure class="work-diagram">${img(lightName(file), "wd-light", alt)}${img(file, "wd-dark", "")}</figure>`;
 }
 
 // The tour menu in the lesson sidebar.
