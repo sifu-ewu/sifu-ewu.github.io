@@ -1,0 +1,45 @@
+{
+  "backend": [
+    "Node.js",
+    "Express.js",
+    "TypeScript",
+    "REST APIs",
+    "GraphQL",
+    "WebSocket"
+  ],
+  "ai and llms": [
+    "LLM APIs",
+    "AI agents",
+    "tool calling",
+    "MCP",
+    "RAG",
+    "prompt engineering",
+    "YOLO"
+  ],
+  "databases": [
+    "MongoDB",
+    "PostgreSQL",
+    "MySQL"
+  ],
+  "devops and cloud": [
+    "Docker",
+    "GitHub Actions (CI/CD)",
+    "AWS",
+    "Azure",
+    "Vercel",
+    "Railway",
+    "Linux"
+  ],
+  "frontend": [
+    "React",
+    "Next.js"
+  ],
+  "languages": [
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "C++",
+    "SQL",
+    "PHP"
+  ]
+}

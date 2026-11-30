@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MongoDB indexing: 30% faster queries · Sifat Ullah Sharkar</title>
+<meta name="description" content="How Sifat Ullah Sharkar designs MongoDB schemas and indexes: collection scans vs compound indexes, read-shaped documents, 30% faster queries.">
+<meta name="author" content="Sifat Ullah Sharkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130">
+<link rel="canonical" href="https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/">
+<link rel="me" href="https://github.com/sifu-ewu">
+<link rel="me" href="https://www.linkedin.com/in/sifu-ewu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sifat Ullah Sharkar">
+<meta property="og:title" content="MongoDB indexing: 30% faster queries · Sifat Ullah Sharkar">
+<meta property="og:description" content="How Sifat Ullah Sharkar designs MongoDB schemas and indexes: collection scans vs compound indexes, read-shaped documents, 30% faster queries.">
+<meta property="og:url" content="https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/">
+<meta property="og:image" content="https://sifu-ewu.github.io/og/work-cocoon-mongodb-indexing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagram: Making slow queries fast">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sifu-ewu.github.io/og/work-cocoon-mongodb-indexing.png">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpolygon%20points%3D%2213%2C2%2024%2C8%2013%2C14%202%2C8%22%20fill%3D%22%230e8f86%22%2F%3E%3Cpolygon%20points%3D%222%2C8%2013%2C14%2013%2C25%202%2C19%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%2213%2C14%2024%2C8%2024%2C19%2013%2C25%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"></noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/#article","url":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/","headline":"MongoDB indexing: 30% faster queries","name":"Making slow queries fast","description":"How Sifat Ullah Sharkar designs MongoDB schemas and indexes: collection scans vs compound indexes, read-shaped documents, 30% faster queries.","author":{"@type":"Person","@id":"https://sifu-ewu.github.io/#person","name":"Sifat Ullah Sharkar","url":"https://sifu-ewu.github.io/"},"about":{"@type":"Thing","name":"Created by Cocoon"},"keywords":"PostgreSQL, MySQL, MongoDB, EXPLAIN, Composite indexes, Schema design","dateModified":"2026-12-01","image":"https://sifu-ewu.github.io/og/work-cocoon-mongodb-indexing.png","isPartOf":{"@id":"https://sifu-ewu.github.io/#site"},"hasPart":[{"@type":"WebPageElement","name":"Step 1: Start from the real queries","text":"Every search, account page and quote request becomes a database query. I start by listing the queries the API really sends and reading their plans: EXPLAIN ANALYZE in PostgreSQL, EXPLAIN in MySQL, explain() in MongoDB. No guessing which fields need indexes.","url":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/#step-1"},{"@type":"WebPageElement","name":"Step 2: No matching index: read everything","text":"When no index matches a query's filter and sort, the planner reads everything (a sequential scan in SQL, a COLLSCAN in MongoDB) to find a few rows, then sorts them in memory. Fine on a small catalogue, slower every month it grows.","url":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/#step-2"},{"@type":"WebPageElement","name":"Step 3: One compound index per query shape","text":"Each frequent query gets a composite index: equality fields first, then the sort field, then range filters. The same rule works in PostgreSQL, MySQL and MongoDB. The planner now walks the index and reads only the matching rows, already in order.","url":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/#step-3"},{"@type":"WebPageElement","name":"Step 4: Shape documents around reads","text":"Schema design decides how many reads a page needs. In SQL that means the right joins and covering indexes; in MongoDB, embedding data that's always shown together and referencing data that grows or is shared. Either way, pages need fewer round trips.","url":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/#step-4"},{"@type":"WebPageElement","name":"Step 5: Queries 30% faster","text":"On the catalogue platform at Cocoon, designing the MongoDB schemas and indexing strategies this way improved query performance by 30%. After that, reading the query plan belongs in code review, so a missing index shows up before it ships.","url":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/#step-5"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sifu-ewu.github.io/"},{"@type":"ListItem","position":2,"name":"Created by Cocoon","item":"https://sifu-ewu.github.io/#cocoon"},{"@type":"ListItem","position":3,"name":"Making slow queries fast","item":"https://sifu-ewu.github.io/work/cocoon/mongodb-indexing/"}]}]}</script>
+</head>
+<body class="lesson-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg><span>Sifat Ullah Sharkar</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/#tour">Tour</a>
+    <a href="/#more">Projects</a>
+    <a href="/#about">About</a>
+    <a href="mailto:ullahsifu@gmail.com">Contact</a>
+  </nav>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark theme"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="app">
+<aside class="course" aria-label="Tour contents">
+  <p class="course-h">The tour</p>
+  <div class="chapter">
+  <p class="chapter-t"><span class="num">01</span>Overview</p>
+  <ol><li><a href="/#built">Everything I've built</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">02</span>Created by Cocoon</p>
+  <ol><li><a href="/work/cocoon/catalogue-platform/">One request, five systems</a></li>
+<li><a href="/work/cocoon/mongodb-indexing/" aria-current="page">Making slow queries fast</a></li>
+<li><a href="/work/cocoon/llm-tool-calling-rag/">Teaching the model to look things up</a></li>
+<li><a href="/work/cocoon/docker-ci-cd/">From git push to production</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">03</span>IELTS Bangladesh</p>
+  <ol><li><a href="/work/ielts-bangladesh/elearning-platform/">A whole school in one PHP app</a></li>
+<li><a href="/work/ielts-bangladesh/bkash-subscriptions/">Pay with bKash, unlock the course</a></li>
+<li><a href="/work/ielts-bangladesh/single-device-login/">One login, one device</a></li>
+<li><a href="/work/ielts-bangladesh/watch-progress/">Counting every 5 seconds watched</a></li>
+<li><a href="/work/ielts-bangladesh/cd-mock-test/">An exam that can't lose your essay</a></li>
+<li><a href="/work/ielts-bangladesh/mock-results/">From answers to a band score</a></li>
+<li><a href="/work/ielts-bangladesh/uptime/">Keeping live exams online</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">04</span>Projects</p>
+  <ol><li><a href="/projects/prophit/">Catching a 10% market move</a></li>
+<li><a href="/projects/bengali-rag/">Asking a PDF in Bengali</a></li>
+<li><a href="/projects/land-registry/">Land records nobody can quietly edit</a></li></ol>
+</div>
+</aside>
+<main id="main" class="lesson" data-stepper data-keys>
+  <section class="stage">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#cocoon">Created by Cocoon</a></li></ol></nav>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Lesson 2 of 4 · Created by Cocoon</p>
+        <h1>Making slow queries fast</h1>
+        <p class="lede">The workflow I use on any database, PostgreSQL, MySQL or MongoDB: find the slow reads, give each one an index that matches it, and shape the data around how pages read it.</p>
+      </div>
+      <ul class="chips"><li>5 steps</li><li>2 min</li><li>Mar 2025 – present</li></ul>
+    </div>
+    <dl class="metrics"><div data-from="0"><dt>Slow reads</dt><dd><span class="val">found with EXPLAIN</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="2"><dt>Documents read</dt><dd><span class="val">matches only</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="4"><dt>MongoDB queries</dt><dd><span class="val">30% faster</span><span class="pending" aria-hidden="true">—</span></dd></div></dl>
+    <figure class="scene"><svg class="flat scan" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Making slow queries fast"><rect x="16" y="14" width="688" height="40" rx="10" class="console"/><g data-a="0" class="q"><text x="32" y="39" class="code" text-anchor="start">db.products.find({ category: &quot;valves&quot; }).sort({ price: 1 })</text></g>
+<g data-from="2"><text x="30" y="74" class="dim" text-anchor="start">index { category: 1, price: 1 }</text><g class="key"><rect x="30" y="86" width="190" height="24" rx="6" class="card"/><text x="42" y="102" class="tiny" text-anchor="start">fittings · 9</text></g><g class="key"><rect x="30" y="114" width="190" height="24" rx="6" class="card"/><text x="42" y="130" class="tiny" text-anchor="start">pipes · 12</text></g><g class="key"><rect x="30" y="142" width="190" height="24" rx="6" class="card"/><text x="42" y="158" class="tiny" text-anchor="start">pipes · 30</text></g><g class="key"><rect x="30" y="170" width="190" height="24" rx="6" class="card"/><text x="42" y="186" class="tiny" text-anchor="start">pumps · 40</text></g><g class="key"><rect x="30" y="198" width="190" height="24" rx="6" class="card"/><text x="42" y="214" class="tiny" text-anchor="start">pumps · 55</text></g><g class="key hit"><rect x="30" y="226" width="190" height="24" rx="6" class="card toned" style="--tone:#34b27b"/><text x="42" y="242" class="tiny" text-anchor="start">valves · 18</text></g><g class="key hit"><rect x="30" y="254" width="190" height="24" rx="6" class="card toned" style="--tone:#34b27b"/><text x="42" y="270" class="tiny" text-anchor="start">valves · 25</text></g><g class="key hit"><rect x="30" y="282" width="190" height="24" rx="6" class="card toned" style="--tone:#34b27b"/><text x="42" y="298" class="tiny" text-anchor="start">valves · 31</text></g><g class="wire thin"><path d="M222 238 L293 158"/><polygon points="291.7,159.5 289.5,167.2 284.3,162.6"/></g><path class="lit" data-s="2 4" d="M222 238 L293 158"/><g class="wire thin"><path d="M222 266 L293 208"/><polygon points="291.5,209.3 288.1,216.5 283.7,211.1"/></g><path class="lit" data-s="2 4" d="M222 266 L293 208"/><g class="wire thin"><path d="M222 294 L293 258"/><polygon points="291.2,258.9 286.4,265.3 283.2,259.1"/></g><path class="lit" data-s="2 4" d="M222 294 L293 258"/></g>
+<text x="296" y="74" class="dim" text-anchor="start">products collection</text><g data-s="0 1 2 4"><g class="doc" style="--tone:#6d8cff"><rect x="296" y="86" width="64" height="44" rx="7" class="card toned" style="--tone:#6d8cff"/><text x="303" y="104" class="tiny" text-anchor="start">pumps</text><text x="303" y="120" class="tiny dim" text-anchor="start">#101</text></g><g class="doc" style="--tone:#8a94a3"><rect x="366" y="86" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="373" y="104" class="tiny" text-anchor="start">pipes</text><text x="373" y="120" class="tiny dim" text-anchor="start">#102</text></g><g class="doc" style="--tone:#8a94a3"><rect x="436" y="86" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="443" y="104" class="tiny" text-anchor="start">pipes</text><text x="443" y="120" class="tiny dim" text-anchor="start">#103</text></g><g class="doc" style="--tone:#6d8cff"><rect x="506" y="86" width="64" height="44" rx="7" class="card toned" style="--tone:#6d8cff"/><text x="513" y="104" class="tiny" text-anchor="start">pumps</text><text x="513" y="120" class="tiny dim" text-anchor="start">#104</text></g><g class="doc" style="--tone:#f08a3c"><rect x="576" y="86" width="64" height="44" rx="7" class="card toned" style="--tone:#f08a3c"/><text x="583" y="104" class="tiny" text-anchor="start">fittings</text><text x="583" y="120" class="tiny dim" text-anchor="start">#105</text></g><g class="doc" style="--tone:#8a94a3"><rect x="646" y="86" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="653" y="104" class="tiny" text-anchor="start">pipes</text><text x="653" y="120" class="tiny dim" text-anchor="start">#106</text></g><g class="doc hit" data-a="2 4" style="--tone:#34b27b"><rect x="296" y="136" width="64" height="44" rx="7" class="card toned" style="--tone:#34b27b"/><text x="303" y="154" class="tiny" text-anchor="start">valves</text><text x="303" y="170" class="tiny dim" text-anchor="start">#107</text></g><g class="doc" style="--tone:#8a94a3"><rect x="366" y="136" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="373" y="154" class="tiny" text-anchor="start">pipes</text><text x="373" y="170" class="tiny dim" text-anchor="start">#108</text></g><g class="doc" style="--tone:#8a94a3"><rect x="436" y="136" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="443" y="154" class="tiny" text-anchor="start">pipes</text><text x="443" y="170" class="tiny dim" text-anchor="start">#109</text></g><g class="doc" style="--tone:#6d8cff"><rect x="506" y="136" width="64" height="44" rx="7" class="card toned" style="--tone:#6d8cff"/><text x="513" y="154" class="tiny" text-anchor="start">pumps</text><text x="513" y="170" class="tiny dim" text-anchor="start">#110</text></g><g class="doc" style="--tone:#f08a3c"><rect x="576" y="136" width="64" height="44" rx="7" class="card toned" style="--tone:#f08a3c"/><text x="583" y="154" class="tiny" text-anchor="start">fittings</text><text x="583" y="170" class="tiny dim" text-anchor="start">#111</text></g><g class="doc" style="--tone:#8a94a3"><rect x="646" y="136" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="653" y="154" class="tiny" text-anchor="start">pipes</text><text x="653" y="170" class="tiny dim" text-anchor="start">#112</text></g><g class="doc hit" data-a="2 4" style="--tone:#34b27b"><rect x="296" y="186" width="64" height="44" rx="7" class="card toned" style="--tone:#34b27b"/><text x="303" y="204" class="tiny" text-anchor="start">valves</text><text x="303" y="220" class="tiny dim" text-anchor="start">#113</text></g><g class="doc" style="--tone:#8a94a3"><rect x="366" y="186" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="373" y="204" class="tiny" text-anchor="start">pipes</text><text x="373" y="220" class="tiny dim" text-anchor="start">#114</text></g><g class="doc" style="--tone:#8a94a3"><rect x="436" y="186" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="443" y="204" class="tiny" text-anchor="start">pipes</text><text x="443" y="220" class="tiny dim" text-anchor="start">#115</text></g><g class="doc" style="--tone:#6d8cff"><rect x="506" y="186" width="64" height="44" rx="7" class="card toned" style="--tone:#6d8cff"/><text x="513" y="204" class="tiny" text-anchor="start">pumps</text><text x="513" y="220" class="tiny dim" text-anchor="start">#116</text></g><g class="doc" style="--tone:#f08a3c"><rect x="576" y="186" width="64" height="44" rx="7" class="card toned" style="--tone:#f08a3c"/><text x="583" y="204" class="tiny" text-anchor="start">fittings</text><text x="583" y="220" class="tiny dim" text-anchor="start">#117</text></g><g class="doc" style="--tone:#8a94a3"><rect x="646" y="186" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="653" y="204" class="tiny" text-anchor="start">pipes</text><text x="653" y="220" class="tiny dim" text-anchor="start">#118</text></g><g class="doc hit" data-a="2 4" style="--tone:#34b27b"><rect x="296" y="236" width="64" height="44" rx="7" class="card toned" style="--tone:#34b27b"/><text x="303" y="254" class="tiny" text-anchor="start">valves</text><text x="303" y="270" class="tiny dim" text-anchor="start">#119</text></g><g class="doc" style="--tone:#8a94a3"><rect x="366" y="236" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="373" y="254" class="tiny" text-anchor="start">pipes</text><text x="373" y="270" class="tiny dim" text-anchor="start">#120</text></g><g class="doc" style="--tone:#8a94a3"><rect x="436" y="236" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="443" y="254" class="tiny" text-anchor="start">pipes</text><text x="443" y="270" class="tiny dim" text-anchor="start">#121</text></g><g class="doc" style="--tone:#6d8cff"><rect x="506" y="236" width="64" height="44" rx="7" class="card toned" style="--tone:#6d8cff"/><text x="513" y="254" class="tiny" text-anchor="start">pumps</text><text x="513" y="270" class="tiny dim" text-anchor="start">#122</text></g><g class="doc" style="--tone:#f08a3c"><rect x="576" y="236" width="64" height="44" rx="7" class="card toned" style="--tone:#f08a3c"/><text x="583" y="254" class="tiny" text-anchor="start">fittings</text><text x="583" y="270" class="tiny dim" text-anchor="start">#123</text></g><g class="doc" style="--tone:#8a94a3"><rect x="646" y="236" width="64" height="44" rx="7" class="card toned" style="--tone:#8a94a3"/><text x="653" y="254" class="tiny" text-anchor="start">pipes</text><text x="653" y="270" class="tiny dim" text-anchor="start">#124</text></g></g><g data-s="1"><rect class="sweep" x="296" y="86" width="64" height="44" rx="7" style="animation-delay:0.00s"/><rect class="sweep" x="366" y="86" width="64" height="44" rx="7" style="animation-delay:0.07s"/><rect class="sweep" x="436" y="86" width="64" height="44" rx="7" style="animation-delay:0.14s"/><rect class="sweep" x="506" y="86" width="64" height="44" rx="7" style="animation-delay:0.21s"/><rect class="sweep" x="576" y="86" width="64" height="44" rx="7" style="animation-delay:0.28s"/><rect class="sweep" x="646" y="86" width="64" height="44" rx="7" style="animation-delay:0.35s"/><rect class="sweep" x="296" y="136" width="64" height="44" rx="7" style="animation-delay:0.42s"/><rect class="sweep" x="366" y="136" width="64" height="44" rx="7" style="animation-delay:0.49s"/><rect class="sweep" x="436" y="136" width="64" height="44" rx="7" style="animation-delay:0.56s"/><rect class="sweep" x="506" y="136" width="64" height="44" rx="7" style="animation-delay:0.63s"/><rect class="sweep" x="576" y="136" width="64" height="44" rx="7" style="animation-delay:0.70s"/><rect class="sweep" x="646" y="136" width="64" height="44" rx="7" style="animation-delay:0.77s"/><rect class="sweep" x="296" y="186" width="64" height="44" rx="7" style="animation-delay:0.84s"/><rect class="sweep" x="366" y="186" width="64" height="44" rx="7" style="animation-delay:0.91s"/><rect class="sweep" x="436" y="186" width="64" height="44" rx="7" style="animation-delay:0.98s"/><rect class="sweep" x="506" y="186" width="64" height="44" rx="7" style="animation-delay:1.05s"/><rect class="sweep" x="576" y="186" width="64" height="44" rx="7" style="animation-delay:1.12s"/><rect class="sweep" x="646" y="186" width="64" height="44" rx="7" style="animation-delay:1.19s"/><rect class="sweep" x="296" y="236" width="64" height="44" rx="7" style="animation-delay:1.26s"/><rect class="sweep" x="366" y="236" width="64" height="44" rx="7" style="animation-delay:1.33s"/><rect class="sweep" x="436" y="236" width="64" height="44" rx="7" style="animation-delay:1.40s"/><rect class="sweep" x="506" y="236" width="64" height="44" rx="7" style="animation-delay:1.47s"/><rect class="sweep" x="576" y="236" width="64" height="44" rx="7" style="animation-delay:1.54s"/><rect class="sweep" x="646" y="236" width="64" height="44" rx="7" style="animation-delay:1.61s"/></g><g data-s="3"><rect x="290" y="80" width="426" height="226" rx="12" class="panel"/><text x="310" y="110" class="code" text-anchor="start">{ _id: ObjectId(…),</text><text x="310" y="132" class="code" text-anchor="start">  name: &quot;Gate valve DN50&quot;,</text><text x="310" y="154" class="code" text-anchor="start">  category: &quot;valves&quot;, price: 25,</text><text x="310" y="176" class="code" text-anchor="start">  specs: { size: &quot;DN50&quot;, material: &quot;brass&quot; },</text><text x="310" y="198" class="code" text-anchor="start">  supplierId: ObjectId(…)</text><text x="310" y="220" class="code" text-anchor="start">}</text><g class="pill ok"><rect x="310" y="238" width="238" height="24" rx="12"/><text x="429" y="254" class="" text-anchor="middle">specs: embedded, read together</text></g><g class="pill"><rect x="310" y="270" width="238" height="24" rx="12"/><text x="429" y="286" class="" text-anchor="middle">supplierId: referenced, shared</text></g></g>
+<g data-s="0 1 4"><rect x="16" y="312" width="320" height="74" rx="10" class="card toned" style="--tone:#ef6461"/><text x="30" y="334" class="lbl sm" text-anchor="start">COLLSCAN</text><text x="30" y="354" class="code sm" text-anchor="start">docsExamined: 24 · nReturned: 3</text><text x="30" y="370" class="code sm" text-anchor="start">sort: in memory</text></g>
+<g data-s="2 4"><rect x="384" y="312" width="320" height="74" rx="10" class="card toned" style="--tone:#34b27b"/><text x="398" y="334" class="lbl sm" text-anchor="start">IXSCAN → FETCH</text><text x="398" y="354" class="code sm" text-anchor="start">keysExamined: 3 · docsExamined: 3</text><text x="398" y="370" class="code sm" text-anchor="start">sort: from the index</text></g>
+<g data-s="4"><g class="pill big"><rect x="284.2" y="288" width="151.6" height="24" rx="12"/><text x="360" y="304" class="" text-anchor="middle">queries 30% faster</text></g></g><text x="704" y="74" class="dim" text-anchor="end">example data</text></svg></figure>
+    <ol class="timeline"><li><a href="#step-1" data-goto="0"><span class="n">1</span><span class="t">Measure</span></a></li>
+<li><a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">COLLSCAN</span></a></li>
+<li><a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">IXSCAN</span></a></li>
+<li><a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Schema</span></a></li>
+<li><a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">Result</span></a></li></ol>
+  </section>
+  <aside class="panel" aria-label="Lesson steps">
+    <div class="panel-card">
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps"><li id="step-1" data-step data-short="Measure">
+        <p class="step-meta">Step 1 of 5<span class="tag">Measure</span></p>
+        <h2>Start from the real queries</h2>
+        <p>Every search, account page and quote request becomes a database query. I start by listing the queries the API really sends and reading their plans: EXPLAIN ANALYZE in PostgreSQL, EXPLAIN in MySQL, explain() in MongoDB. No guessing which fields need indexes.</p>
+      </li>
+<li id="step-2" data-step data-short="COLLSCAN">
+        <p class="step-meta">Step 2 of 5<span class="tag edge">Edge case</span></p>
+        <h2>No matching index: read everything</h2>
+        <p>When no index matches a query's filter and sort, the planner reads everything (a sequential scan in SQL, a COLLSCAN in MongoDB) to find a few rows, then sorts them in memory. Fine on a small catalogue, slower every month it grows.</p>
+      </li>
+<li id="step-3" data-step data-short="IXSCAN">
+        <p class="step-meta">Step 3 of 5<span class="tag">Fix</span></p>
+        <h2>One compound index per query shape</h2>
+        <p>Each frequent query gets a composite index: equality fields first, then the sort field, then range filters. The same rule works in PostgreSQL, MySQL and MongoDB. The planner now walks the index and reads only the matching rows, already in order.</p>
+      </li>
+<li id="step-4" data-step data-short="Schema">
+        <p class="step-meta">Step 4 of 5<span class="tag">Design</span></p>
+        <h2>Shape documents around reads</h2>
+        <p>Schema design decides how many reads a page needs. In SQL that means the right joins and covering indexes; in MongoDB, embedding data that's always shown together and referencing data that grows or is shared. Either way, pages need fewer round trips.</p>
+      </li>
+<li id="step-5" data-step data-short="Result">
+        <p class="step-meta">Step 5 of 5<span class="tag">Result</span></p>
+        <h2>Queries 30% faster</h2>
+        <p>On the catalogue platform at Cocoon, designing the MongoDB schemas and indexing strategies this way improved query performance by 30%. After that, reading the query plan belongs in code review, so a missing index shows up before it ships.</p>
+      </li></ol>
+      <div class="controls">
+        <button type="button" class="btn" data-prev><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button type="button" class="btn primary" data-next data-end-href="/work/cocoon/llm-tool-calling-rag/" data-end-label="Next lesson: Teaching the model to look things up">Next</button>
+      </div>
+      <p class="hint">Tip: the ← and → keys work too.</p>
+    </div>
+    <div class="panel-card">
+      <h2 class="h-sm">Stack</h2>
+      <ul class="tags"><li>PostgreSQL</li>
+<li>MySQL</li>
+<li>MongoDB</li>
+<li>EXPLAIN</li>
+<li>Composite indexes</li>
+<li>Schema design</li></ul>
+      
+    </div>
+    <nav class="panel-card pager" aria-label="More lessons">
+      <a href="/work/cocoon/catalogue-platform/"><span class="kicker">Previous</span>One request, five systems</a>
+      <a class="next" href="/work/cocoon/llm-tool-calling-rag/"><span class="kicker">Next</span>Teaching the model to look things up</a>
+    </nav>
+    <div class="panel-card hire">
+      <p class="hire-kicker">Like how this was built?</p>
+      <h2>Let's talk backend and AI.</h2>
+      <div class="cta"><a class="btn primary small" href="mailto:ullahsifu@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>Email me</a><a class="btn ghost-light small" href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></div>
+    </div>
+  </aside>
+</main>
+</div>
+<footer class="footer">
+  <p>© 2026 · <a href="mailto:ullahsifu@gmail.com">ullahsifu@gmail.com</a> · <a href="https://github.com/sifu-ewu" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></p>
+  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+</footer>
+</body>
+</html>

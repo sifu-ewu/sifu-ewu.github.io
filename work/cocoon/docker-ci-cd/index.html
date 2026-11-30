@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker + GitHub Actions CI/CD · Sifat Ullah Sharkar</title>
+<meta name="description" content="The CI/CD workflow Sifat Ullah Sharkar set up at Cocoon: lint and tests, Docker builds in GitHub Actions, deploys to Railway and Vercel.">
+<meta name="author" content="Sifat Ullah Sharkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130">
+<link rel="canonical" href="https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/">
+<link rel="me" href="https://github.com/sifu-ewu">
+<link rel="me" href="https://www.linkedin.com/in/sifu-ewu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sifat Ullah Sharkar">
+<meta property="og:title" content="Docker + GitHub Actions CI/CD · Sifat Ullah Sharkar">
+<meta property="og:description" content="The CI/CD workflow Sifat Ullah Sharkar set up at Cocoon: lint and tests, Docker builds in GitHub Actions, deploys to Railway and Vercel.">
+<meta property="og:url" content="https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/">
+<meta property="og:image" content="https://sifu-ewu.github.io/og/work-cocoon-docker-ci-cd.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagram: From git push to production">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sifu-ewu.github.io/og/work-cocoon-docker-ci-cd.png">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpolygon%20points%3D%2213%2C2%2024%2C8%2013%2C14%202%2C8%22%20fill%3D%22%230e8f86%22%2F%3E%3Cpolygon%20points%3D%222%2C8%2013%2C14%2013%2C25%202%2C19%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%2213%2C14%2024%2C8%2024%2C19%2013%2C25%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"></noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/#article","url":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/","headline":"Docker + GitHub Actions CI/CD","name":"From git push to production","description":"The CI/CD workflow Sifat Ullah Sharkar set up at Cocoon: lint and tests, Docker builds in GitHub Actions, deploys to Railway and Vercel.","author":{"@type":"Person","@id":"https://sifu-ewu.github.io/#person","name":"Sifat Ullah Sharkar","url":"https://sifu-ewu.github.io/"},"about":{"@type":"Thing","name":"Created by Cocoon"},"keywords":"Docker, GitHub Actions, Railway, Vercel, Node.js","dateModified":"2026-12-01","image":"https://sifu-ewu.github.io/og/work-cocoon-docker-ci-cd.png","isPartOf":{"@id":"https://sifu-ewu.github.io/#site"},"hasPart":[{"@type":"WebPageElement","name":"Step 1: A push starts the pipeline","text":"Merging to main triggers a GitHub Actions workflow. Nobody deploys from a laptop, so every release is reproducible and leaves a log.","url":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/#step-1"},{"@type":"WebPageElement","name":"Step 2: Fail fast on lint and tests","text":"The first jobs install dependencies from the lockfile, then lint, type-check and run the tests. If any of them fails, nothing is built or deployed.","url":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/#step-2"},{"@type":"WebPageElement","name":"Step 3: Build one image","text":"Services are containerised with Docker. A multi-stage Dockerfile keeps build tools out of the final image, so the image that passed the checks is exactly what runs in production.","url":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/#step-3"},{"@type":"WebPageElement","name":"Step 4: Ship to Railway and Vercel","text":"The pipeline deploys to Railway and Vercel. Secrets stay in the platforms' settings, never in the repo, and each environment gets its own variables.","url":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/#step-4"},{"@type":"WebPageElement","name":"Step 5: What I set up","text":"At Cocoon I containerised services with Docker and set up GitHub Actions deployments to Railway and Vercel. Checks before builds, one image per release and no manual deploys are the rules I'd keep on any team.","url":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/#step-5"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sifu-ewu.github.io/"},{"@type":"ListItem","position":2,"name":"Created by Cocoon","item":"https://sifu-ewu.github.io/#cocoon"},{"@type":"ListItem","position":3,"name":"From git push to production","item":"https://sifu-ewu.github.io/work/cocoon/docker-ci-cd/"}]}]}</script>
+</head>
+<body class="lesson-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg><span>Sifat Ullah Sharkar</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/#tour">Tour</a>
+    <a href="/#more">Projects</a>
+    <a href="/#about">About</a>
+    <a href="mailto:ullahsifu@gmail.com">Contact</a>
+  </nav>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark theme"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="app">
+<aside class="course" aria-label="Tour contents">
+  <p class="course-h">The tour</p>
+  <div class="chapter">
+  <p class="chapter-t"><span class="num">01</span>Overview</p>
+  <ol><li><a href="/#built">Everything I've built</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">02</span>Created by Cocoon</p>
+  <ol><li><a href="/work/cocoon/catalogue-platform/">One request, five systems</a></li>
+<li><a href="/work/cocoon/mongodb-indexing/">Making slow queries fast</a></li>
+<li><a href="/work/cocoon/llm-tool-calling-rag/">Teaching the model to look things up</a></li>
+<li><a href="/work/cocoon/docker-ci-cd/" aria-current="page">From git push to production</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">03</span>IELTS Bangladesh</p>
+  <ol><li><a href="/work/ielts-bangladesh/elearning-platform/">A whole school in one PHP app</a></li>
+<li><a href="/work/ielts-bangladesh/bkash-subscriptions/">Pay with bKash, unlock the course</a></li>
+<li><a href="/work/ielts-bangladesh/single-device-login/">One login, one device</a></li>
+<li><a href="/work/ielts-bangladesh/watch-progress/">Counting every 5 seconds watched</a></li>
+<li><a href="/work/ielts-bangladesh/cd-mock-test/">An exam that can't lose your essay</a></li>
+<li><a href="/work/ielts-bangladesh/mock-results/">From answers to a band score</a></li>
+<li><a href="/work/ielts-bangladesh/uptime/">Keeping live exams online</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">04</span>Projects</p>
+  <ol><li><a href="/projects/prophit/">Catching a 10% market move</a></li>
+<li><a href="/projects/bengali-rag/">Asking a PDF in Bengali</a></li>
+<li><a href="/projects/land-registry/">Land records nobody can quietly edit</a></li></ol>
+</div>
+</aside>
+<main id="main" class="lesson" data-stepper data-keys>
+  <section class="stage">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#cocoon">Created by Cocoon</a></li></ol></nav>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Lesson 4 of 4 · Created by Cocoon</p>
+        <h1>From git push to production</h1>
+        <p class="lede">From git push to production: the pipeline shape I recommend for small teams, and the one I set up for services at Cocoon.</p>
+      </div>
+      <ul class="chips"><li>5 steps</li><li>2 min</li><li>Mar 2025 – present</li></ul>
+    </div>
+    <dl class="metrics"><div data-from="0"><dt>Trigger</dt><dd><span class="val">every push to main</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="2"><dt>Artifact</dt><dd><span class="val">one Docker image</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="3"><dt>Targets</dt><dd><span class="val">Railway · Vercel</span><span class="pending" aria-hidden="true">—</span></dd></div></dl>
+    <figure class="scene"><svg class="flat pipe" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="From git push to production"><g class="stage" data-a="0" style="--tone:#8a94a3"><rect x="26" y="46" width="124" height="92" rx="12" class="card toned" style="--tone:#8a94a3"/><g transform="translate(76 64) scale(1)" fill="none" stroke="#8a94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-5 4.5-10.5 6.5"/></g><text x="88" y="112" class="lbl sm" text-anchor="middle">git push</text></g>
+<g class="tick" data-from="1"><circle cx="146" cy="50" r="10"/><path d="M141 50 l4 4 7 -8"/></g><g class="stage" data-a="1" style="--tone:#6d8cff"><rect x="162" y="46" width="124" height="92" rx="12" class="card toned" style="--tone:#6d8cff"/><g transform="translate(212 64) scale(1)" fill="none" stroke="#6d8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></g><text x="224" y="112" class="lbl sm" text-anchor="middle">Install</text></g>
+<g class="tick" data-from="2"><circle cx="282" cy="50" r="10"/><path d="M277 50 l4 4 7 -8"/></g><g class="stage" data-a="1" style="--tone:#34b27b"><rect x="298" y="46" width="124" height="92" rx="12" class="card toned" style="--tone:#34b27b"/><g transform="translate(348 64) scale(1)" fill="none" stroke="#34b27b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></g><text x="360" y="112" class="lbl sm" text-anchor="middle">Lint · tests</text></g>
+<g class="tick" data-from="2"><circle cx="418" cy="50" r="10"/><path d="M413 50 l4 4 7 -8"/></g><g class="stage" data-a="2" style="--tone:#a77cf3"><rect x="434" y="46" width="124" height="92" rx="12" class="card toned" style="--tone:#a77cf3"/><g transform="translate(484 64) scale(1)" fill="none" stroke="#a77cf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></g><text x="496" y="112" class="lbl sm" text-anchor="middle">Docker build</text></g>
+<g class="tick" data-from="3"><circle cx="554" cy="50" r="10"/><path d="M549 50 l4 4 7 -8"/></g><g class="stage" data-a="3" style="--tone:#14a39a"><rect x="570" y="46" width="124" height="92" rx="12" class="card toned" style="--tone:#14a39a"/><g transform="translate(620 64) scale(1)" fill="none" stroke="#14a39a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11a4 4 0 0 1-2.5 8z"/></g><text x="632" y="112" class="lbl sm" text-anchor="middle">Railway · Vercel</text></g>
+<g class="tick" data-from="4"><circle cx="690" cy="50" r="10"/><path d="M685 50 l4 4 7 -8"/></g><g class="wire"><path d="M148 92 L164 92"/><polygon points="162,92 154.8,95.5 154.8,88.5"/></g><path class="lit" data-s="1" d="M148 92 L164 92"/><g class="wire"><path d="M284 92 L300 92"/><polygon points="298,92 290.8,95.5 290.8,88.5"/></g><path class="lit" data-s="1" d="M284 92 L300 92"/><g class="wire"><path d="M420 92 L436 92"/><polygon points="434,92 426.8,95.5 426.8,88.5"/></g><path class="lit" data-s="2" d="M420 92 L436 92"/><g class="wire"><path d="M556 92 L572 92"/><polygon points="570,92 562.8,95.5 562.8,88.5"/></g><path class="lit" data-s="3" d="M556 92 L572 92"/><rect x="20" y="164" width="680" height="173" rx="12" class="console"/><text x="36" y="186" class="dim" text-anchor="start">pipeline log</text><g class="logline" data-from="0" data-a="0"><text x="36" y="210" class="log" text-anchor="start">▸ on: push → main</text></g><g class="logline" data-from="1" data-a="1"><text x="36" y="229" class="log" text-anchor="start">✓ npm ci   (exact versions from the lockfile)</text></g><g class="logline" data-from="1" data-a="1"><text x="36" y="248" class="log" text-anchor="start">✓ lint · typecheck · tests</text></g><g class="logline" data-from="1" data-a="1"><text x="36" y="267" class="log" text-anchor="start">✕ any failure stops here: nothing is built or deployed</text></g><g class="logline" data-from="2" data-a="2"><text x="36" y="286" class="log" text-anchor="start">✓ docker build   (multi-stage, no build tools in the image)</text></g><g class="logline" data-from="3" data-a="3"><text x="36" y="305" class="log" text-anchor="start">✓ deploy → Railway · Vercel   (secrets from the platform)</text></g><g class="logline" data-from="4" data-a="4"><text x="36" y="324" class="log" text-anchor="start">✓ released by the pipeline, never from a laptop</text></g></svg></figure>
+    <ol class="timeline"><li><a href="#step-1" data-goto="0"><span class="n">1</span><span class="t">Push</span></a></li>
+<li><a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Checks</span></a></li>
+<li><a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">Build</span></a></li>
+<li><a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Deploy</span></a></li>
+<li><a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">Recap</span></a></li></ol>
+  </section>
+  <aside class="panel" aria-label="Lesson steps">
+    <div class="panel-card">
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps"><li id="step-1" data-step data-short="Push">
+        <p class="step-meta">Step 1 of 5<span class="tag">Trigger</span></p>
+        <h2>A push starts the pipeline</h2>
+        <p>Merging to main triggers a GitHub Actions workflow. Nobody deploys from a laptop, so every release is reproducible and leaves a log.</p>
+      </li>
+<li id="step-2" data-step data-short="Checks">
+        <p class="step-meta">Step 2 of 5<span class="tag edge">Edge case</span></p>
+        <h2>Fail fast on lint and tests</h2>
+        <p>The first jobs install dependencies from the lockfile, then lint, type-check and run the tests. If any of them fails, nothing is built or deployed.</p>
+      </li>
+<li id="step-3" data-step data-short="Build">
+        <p class="step-meta">Step 3 of 5<span class="tag">Docker</span></p>
+        <h2>Build one image</h2>
+        <p>Services are containerised with Docker. A multi-stage Dockerfile keeps build tools out of the final image, so the image that passed the checks is exactly what runs in production.</p>
+      </li>
+<li id="step-4" data-step data-short="Deploy">
+        <p class="step-meta">Step 4 of 5<span class="tag">Deploy</span></p>
+        <h2>Ship to Railway and Vercel</h2>
+        <p>The pipeline deploys to Railway and Vercel. Secrets stay in the platforms' settings, never in the repo, and each environment gets its own variables.</p>
+      </li>
+<li id="step-5" data-step data-short="Recap">
+        <p class="step-meta">Step 5 of 5<span class="tag">Recap</span></p>
+        <h2>What I set up</h2>
+        <p>At Cocoon I containerised services with Docker and set up GitHub Actions deployments to Railway and Vercel. Checks before builds, one image per release and no manual deploys are the rules I'd keep on any team.</p>
+      </li></ol>
+      <div class="controls">
+        <button type="button" class="btn" data-prev><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button type="button" class="btn primary" data-next data-end-href="/work/ielts-bangladesh/elearning-platform/" data-end-label="Next lesson: A whole school in one PHP app">Next</button>
+      </div>
+      <p class="hint">Tip: the ← and → keys work too.</p>
+    </div>
+    <div class="panel-card">
+      <h2 class="h-sm">Stack</h2>
+      <ul class="tags"><li>Docker</li>
+<li>GitHub Actions</li>
+<li>Railway</li>
+<li>Vercel</li>
+<li>Node.js</li></ul>
+      
+    </div>
+    <nav class="panel-card pager" aria-label="More lessons">
+      <a href="/work/cocoon/llm-tool-calling-rag/"><span class="kicker">Previous</span>Teaching the model to look things up</a>
+      <a class="next" href="/work/ielts-bangladesh/elearning-platform/"><span class="kicker">Next</span>A whole school in one PHP app</a>
+    </nav>
+    <div class="panel-card hire">
+      <p class="hire-kicker">Like how this was built?</p>
+      <h2>Let's talk backend and AI.</h2>
+      <div class="cta"><a class="btn primary small" href="mailto:ullahsifu@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>Email me</a><a class="btn ghost-light small" href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></div>
+    </div>
+  </aside>
+</main>
+</div>
+<footer class="footer">
+  <p>© 2026 · <a href="mailto:ullahsifu@gmail.com">ullahsifu@gmail.com</a> · <a href="https://github.com/sifu-ewu" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></p>
+  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+</footer>
+</body>
+</html>

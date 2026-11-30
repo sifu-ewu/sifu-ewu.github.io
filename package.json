@@ -1,0 +1,11 @@
+{
+  "name": "sifu-ewu.github.io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "og": "node tools/og.mjs",
+    "serve": "node tools/serve.mjs",
+    "sync-diagrams": "node tools/sync-diagrams.mjs"
+  }
+}

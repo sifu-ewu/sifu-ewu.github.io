@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-device login in PHP · Sifat Ullah Sharkar</title>
+<meta name="description" content="How ieltsbd.co keeps each student on one device: a CodeIgniter hook, per-device tokens, the newest sign-in winning races, and a check every minute.">
+<meta name="author" content="Sifat Ullah Sharkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130">
+<link rel="canonical" href="https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/">
+<link rel="me" href="https://github.com/sifu-ewu">
+<link rel="me" href="https://www.linkedin.com/in/sifu-ewu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sifat Ullah Sharkar">
+<meta property="og:title" content="Single-device login in PHP · Sifat Ullah Sharkar">
+<meta property="og:description" content="How ieltsbd.co keeps each student on one device: a CodeIgniter hook, per-device tokens, the newest sign-in winning races, and a check every minute.">
+<meta property="og:url" content="https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/">
+<meta property="og:image" content="https://sifu-ewu.github.io/og/work-ielts-bangladesh-single-device-login.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagram: One login, one device">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sifu-ewu.github.io/og/work-ielts-bangladesh-single-device-login.png">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpolygon%20points%3D%2213%2C2%2024%2C8%2013%2C14%202%2C8%22%20fill%3D%22%230e8f86%22%2F%3E%3Cpolygon%20points%3D%222%2C8%2013%2C14%2013%2C25%202%2C19%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%2213%2C14%2024%2C8%2024%2C19%2013%2C25%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"></noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#article","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/","headline":"Single-device login in PHP","name":"One login, one device","description":"How ieltsbd.co keeps each student on one device: a CodeIgniter hook, per-device tokens, the newest sign-in winning races, and a check every minute.","author":{"@type":"Person","@id":"https://sifu-ewu.github.io/#person","name":"Sifat Ullah Sharkar","url":"https://sifu-ewu.github.io/"},"about":{"@type":"Thing","name":"IELTS Bangladesh"},"keywords":"PHP 8.2, CodeIgniter hooks, MySQL, JavaScript","dateModified":"2026-12-01","image":"https://sifu-ewu.github.io/og/work-ielts-bangladesh-single-device-login.png","isPartOf":{"@id":"https://sifu-ewu.github.io/#site"},"hasPart":[{"@type":"WebPageElement","name":"Step 1: Every request is checked","text":"A CodeIgniter hook runs after each controller is built, before any page logic. It skips the command line and admins, and has an on, off and test mode so it could be tried on test accounts first.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#step-1"},{"@type":"WebPageElement","name":"Step 2: A new sign-in gets a token","text":"A session without a device token registers one: a random token goes into the session and a row with the IP and browser goes into user_devices. Only the last 20 rows per student are kept.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#step-2"},{"@type":"WebPageElement","name":"Step 3: The newest sign-in wins","text":"Registering a device ends every older open row, never newer ones. So when two sign-ins race, the later one always survives, and a student can't be locked out of both devices.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#step-3"},{"@type":"WebPageElement","name":"Step 4: The old device is signed out","text":"On the old device's next request, its row is ended, so the guard clears the session and explains why. Normal pages redirect to the login page; background requests get a 401 JSON reply.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#step-4"},{"@type":"WebPageElement","name":"Step 5: Even in the middle of a video","text":"A small script on student pages calls /my/device-check once a minute, so a lesson left playing on the old device stops too, not just the next time it loads a page.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#step-5"},{"@type":"WebPageElement","name":"Step 6: Cheap to run","text":"last_seen is written at most once every 5 minutes to keep database writes low, and signing out ends that device's own row. The schema ships as a dated SQL migration.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/#step-6"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sifu-ewu.github.io/"},{"@type":"ListItem","position":2,"name":"IELTS Bangladesh","item":"https://sifu-ewu.github.io/#ieltsbd"},{"@type":"ListItem","position":3,"name":"One login, one device","item":"https://sifu-ewu.github.io/work/ielts-bangladesh/single-device-login/"}]}]}</script>
+</head>
+<body class="lesson-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg><span>Sifat Ullah Sharkar</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/#tour">Tour</a>
+    <a href="/#more">Projects</a>
+    <a href="/#about">About</a>
+    <a href="mailto:ullahsifu@gmail.com">Contact</a>
+  </nav>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark theme"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="app">
+<aside class="course" aria-label="Tour contents">
+  <p class="course-h">The tour</p>
+  <div class="chapter">
+  <p class="chapter-t"><span class="num">01</span>Overview</p>
+  <ol><li><a href="/#built">Everything I've built</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">02</span>Created by Cocoon</p>
+  <ol><li><a href="/work/cocoon/catalogue-platform/">One request, five systems</a></li>
+<li><a href="/work/cocoon/mongodb-indexing/">Making slow queries fast</a></li>
+<li><a href="/work/cocoon/llm-tool-calling-rag/">Teaching the model to look things up</a></li>
+<li><a href="/work/cocoon/docker-ci-cd/">From git push to production</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">03</span>IELTS Bangladesh</p>
+  <ol><li><a href="/work/ielts-bangladesh/elearning-platform/">A whole school in one PHP app</a></li>
+<li><a href="/work/ielts-bangladesh/bkash-subscriptions/">Pay with bKash, unlock the course</a></li>
+<li><a href="/work/ielts-bangladesh/single-device-login/" aria-current="page">One login, one device</a></li>
+<li><a href="/work/ielts-bangladesh/watch-progress/">Counting every 5 seconds watched</a></li>
+<li><a href="/work/ielts-bangladesh/cd-mock-test/">An exam that can't lose your essay</a></li>
+<li><a href="/work/ielts-bangladesh/mock-results/">From answers to a band score</a></li>
+<li><a href="/work/ielts-bangladesh/uptime/">Keeping live exams online</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">04</span>Projects</p>
+  <ol><li><a href="/projects/prophit/">Catching a 10% market move</a></li>
+<li><a href="/projects/bengali-rag/">Asking a PDF in Bengali</a></li>
+<li><a href="/projects/land-registry/">Land records nobody can quietly edit</a></li></ol>
+</div>
+</aside>
+<main id="main" class="lesson" data-stepper data-keys>
+  <section class="stage">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#ieltsbd">IELTS Bangladesh</a></li></ol></nav>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Lesson 3 of 7 · IELTS Bangladesh</p>
+        <h1>One login, one device</h1>
+        <p class="lede">How ieltsbd.co keeps each student signed in on one device at a time, without signing anyone out by mistake.</p>
+      </div>
+      <ul class="chips"><li>6 steps</li><li>2 min</li><li>ieltsbd.co</li></ul>
+    </div>
+    <dl class="metrics"><div data-from="1"><dt>Devices</dt><dd><span class="val">1 per student</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="4"><dt>Checked</dt><dd><span class="val">every request + every minute</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="1"><dt>History</dt><dd><span class="val">last 20 sign-ins</span><span class="pending" aria-hidden="true">—</span></dd></div></dl>
+    <figure class="scene"><svg class="flat devices" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="One login, one device"><g class="dev" data-a="0 3 4"><rect x="20" y="30" width="200" height="128" rx="10" class="screen"/><text x="36" y="54" class="lbl sm" text-anchor="start">Old device</text><text x="36" y="76" class="tiny dim" text-anchor="start">token a3f9…</text>
+<g data-s="0 1 2"><g transform="translate(107 99) scale(1.083)" fill="none" stroke="#f08a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></g><text x="120" y="146" class="tiny" text-anchor="middle">Lesson 12 · playing</text></g>
+<g data-from="3"><rect x="30" y="88" width="180" height="60" rx="8" class="alert"/><text x="120" y="114" class="tiny strong" text-anchor="middle">Signed in on</text><text x="120" y="132" class="tiny strong" text-anchor="middle">another device</text></g>
+<g data-s="4"><circle class="pingring" cx="210" cy="40" r="10"/><g class="pill"><rect x="19" y="164" width="202" height="24" rx="12"/><text x="120" y="180" class="" text-anchor="middle">device-check · every 60 s</text></g></g></g><g class="dev" data-a="1 2"><rect x="70" y="214" width="100" height="170" rx="14" class="screen"/><text x="120" y="240" class="tiny strong" text-anchor="middle">New device</text><g data-from="1"><text x="120" y="262" class="tiny dim" text-anchor="middle">token 7c21…</text><g transform="translate(107 299) scale(1.083)" fill="none" stroke="#6d8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></g></g></g><g class="node" data-a="0 1 3 4" style="--tone:#f08a3c"><rect x="270" y="170" width="150" height="60" rx="10" class="card toned" style="--tone:#f08a3c"/><g transform="translate(282 190) scale(0.833)" fill="none" stroke="#f08a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g><text x="310" y="198" class="lbl sm" text-anchor="start">device guard</text><text x="310" y="216" class="tiny dim" text-anchor="start">every request</text></g><g class="wire"><path d="M222 120 L270 186"/><polygon points="268.8,184.4 261.8,180.6 267.4,176.5"/></g><path class="lit" data-s="0 3 4" d="M222 120 L270 186"/><g class="wire"><path d="M172 290 L270 214"/><polygon points="268.4,215.2 264.9,222.4 260.6,216.9"/></g><path class="lit" data-s="1" d="M172 290 L270 214"/><g class="wire"><path d="M422 200 L460 200"/><polygon points="458,200 450.8,203.5 450.8,196.5"/></g><path class="lit" data-s="1 3" d="M422 200 L460 200"/><rect x="460" y="40" width="244" height="300" rx="10" class="panel"/><g transform="translate(475 55) scale(0.75)" fill="none" stroke="#34b27b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></g><text x="500" y="69" class="lbl sm" text-anchor="start">user_devices</text><text x="476" y="98" class="code sm dim" text-anchor="start">token   device   status</text>
+<g class="row" data-from="0" data-a="0"><rect x="470" y="108" width="224" height="44" rx="8" class="card"/><text x="480" y="126" class="code sm" text-anchor="start">a3f9…  laptop</text><g data-s="0"><text x="480" y="143" class="tiny ok" text-anchor="start">open</text></g><g data-s="1 2 3 4 5"><text x="480" y="143" class="tiny dim" text-anchor="start">ended · new_login</text></g></g><g class="row" data-from="1" data-a="1"><rect x="470" y="160" width="224" height="44" rx="8" class="card"/><text x="480" y="178" class="code sm" text-anchor="start">7c21…  phone</text><g data-s="1"><text x="480" y="195" class="tiny ok" text-anchor="start">open</text></g><g data-s="2 3 4 5"><text x="480" y="195" class="tiny dim" text-anchor="start">ended · new_login</text></g></g><g class="row" data-from="2" data-a="2"><rect x="470" y="212" width="224" height="44" rx="8" class="card"/><text x="480" y="230" class="code sm" text-anchor="start">9e0b…  phone</text><g data-s="2 3 4 5"><text x="480" y="247" class="tiny ok" text-anchor="start">open</text></g></g>
+<g data-s="2"><g class="pill"><rect x="499" y="266" width="166" height="24" rx="12"/><text x="582" y="282" class="" text-anchor="middle">ends older rows only</text></g><g class="pill ok"><rect x="502.6" y="294" width="158.8" height="24" rx="12"/><text x="582" y="310" class="" text-anchor="middle">newest sign-in wins</text></g></g>
+<g data-s="5"><g class="pill"><rect x="488.2" y="280" width="187.6" height="24" rx="12"/><text x="582" y="296" class="" text-anchor="middle">last_seen ≤ every 5 min</text></g></g></svg></figure>
+    <ol class="timeline"><li><a href="#step-1" data-goto="0"><span class="n">1</span><span class="t">Hook</span></a></li>
+<li><a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Sign in</span></a></li>
+<li><a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">Race</span></a></li>
+<li><a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Sign out</span></a></li>
+<li><a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">Ping</span></a></li>
+<li><a href="#step-6" data-goto="5"><span class="n">6</span><span class="t">Recap</span></a></li></ol>
+  </section>
+  <aside class="panel" aria-label="Lesson steps">
+    <div class="panel-card">
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps"><li id="step-1" data-step data-short="Hook">
+        <p class="step-meta">Step 1 of 6<span class="tag">Hook</span></p>
+        <h2>Every request is checked</h2>
+        <p>A CodeIgniter hook runs after each controller is built, before any page logic. It skips the command line and admins, and has an on, off and test mode so it could be tried on test accounts first.</p>
+      </li>
+<li id="step-2" data-step data-short="Sign in">
+        <p class="step-meta">Step 2 of 6<span class="tag">Register</span></p>
+        <h2>A new sign-in gets a token</h2>
+        <p>A session without a device token registers one: a random token goes into the session and a row with the IP and browser goes into user_devices. Only the last 20 rows per student are kept.</p>
+      </li>
+<li id="step-3" data-step data-short="Race">
+        <p class="step-meta">Step 3 of 6<span class="tag edge">Edge case</span></p>
+        <h2>The newest sign-in wins</h2>
+        <p>Registering a device ends every older open row, never newer ones. So when two sign-ins race, the later one always survives, and a student can't be locked out of both devices.</p>
+      </li>
+<li id="step-4" data-step data-short="Sign out">
+        <p class="step-meta">Step 4 of 6<span class="tag">Enforce</span></p>
+        <h2>The old device is signed out</h2>
+        <p>On the old device's next request, its row is ended, so the guard clears the session and explains why. Normal pages redirect to the login page; background requests get a 401 JSON reply.</p>
+      </li>
+<li id="step-5" data-step data-short="Ping">
+        <p class="step-meta">Step 5 of 6<span class="tag edge">Edge case</span></p>
+        <h2>Even in the middle of a video</h2>
+        <p>A small script on student pages calls /my/device-check once a minute, so a lesson left playing on the old device stops too, not just the next time it loads a page.</p>
+      </li>
+<li id="step-6" data-step data-short="Recap">
+        <p class="step-meta">Step 6 of 6<span class="tag">Recap</span></p>
+        <h2>Cheap to run</h2>
+        <p>last_seen is written at most once every 5 minutes to keep database writes low, and signing out ends that device's own row. The schema ships as a dated SQL migration.</p>
+      </li></ol>
+      <div class="controls">
+        <button type="button" class="btn" data-prev><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button type="button" class="btn primary" data-next data-end-href="/work/ielts-bangladesh/watch-progress/" data-end-label="Next lesson: Counting every 5 seconds watched">Next</button>
+      </div>
+      <p class="hint">Tip: the ← and → keys work too.</p>
+    </div>
+    <div class="panel-card">
+      <h2 class="h-sm">Stack</h2>
+      <ul class="tags"><li>PHP 8.2</li>
+<li>CodeIgniter hooks</li>
+<li>MySQL</li>
+<li>JavaScript</li></ul>
+      <p class="ext"><a href="https://ieltsbd.co">Live site <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a></p>
+    </div>
+    <nav class="panel-card pager" aria-label="More lessons">
+      <a href="/work/ielts-bangladesh/bkash-subscriptions/"><span class="kicker">Previous</span>Pay with bKash, unlock the course</a>
+      <a class="next" href="/work/ielts-bangladesh/watch-progress/"><span class="kicker">Next</span>Counting every 5 seconds watched</a>
+    </nav>
+    <div class="panel-card hire">
+      <p class="hire-kicker">Like how this was built?</p>
+      <h2>Let's talk backend and AI.</h2>
+      <div class="cta"><a class="btn primary small" href="mailto:ullahsifu@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>Email me</a><a class="btn ghost-light small" href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></div>
+    </div>
+  </aside>
+</main>
+</div>
+<footer class="footer">
+  <p>© 2026 · <a href="mailto:ullahsifu@gmail.com">ullahsifu@gmail.com</a> · <a href="https://github.com/sifu-ewu" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></p>
+  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+</footer>
+</body>
+</html>

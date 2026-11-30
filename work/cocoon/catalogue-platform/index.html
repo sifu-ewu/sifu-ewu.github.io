@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js &amp; Express backend at Cocoon · Sifat Ullah Sharkar</title>
+<meta name="description" content="Step through the Node.js and Express catalogue backend Sifat Ullah Sharkar built at Cocoon: MongoDB indexing (30% faster), GraphQL, LLM tool calling, RAG.">
+<meta name="author" content="Sifat Ullah Sharkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130">
+<link rel="canonical" href="https://sifu-ewu.github.io/work/cocoon/catalogue-platform/">
+<link rel="me" href="https://github.com/sifu-ewu">
+<link rel="me" href="https://www.linkedin.com/in/sifu-ewu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sifat Ullah Sharkar">
+<meta property="og:title" content="Node.js &amp; Express backend at Cocoon · Sifat Ullah Sharkar">
+<meta property="og:description" content="Step through the Node.js and Express catalogue backend Sifat Ullah Sharkar built at Cocoon: MongoDB indexing (30% faster), GraphQL, LLM tool calling, RAG.">
+<meta property="og:url" content="https://sifu-ewu.github.io/work/cocoon/catalogue-platform/">
+<meta property="og:image" content="https://sifu-ewu.github.io/og/work-cocoon-catalogue-platform.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagram: One request, five systems">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sifu-ewu.github.io/og/work-cocoon-catalogue-platform.png">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpolygon%20points%3D%2213%2C2%2024%2C8%2013%2C14%202%2C8%22%20fill%3D%22%230e8f86%22%2F%3E%3Cpolygon%20points%3D%222%2C8%2013%2C14%2013%2C25%202%2C19%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%2213%2C14%2024%2C8%2024%2C19%2013%2C25%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"></noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#article","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/","headline":"Node.js & Express backend at Cocoon","name":"One request, five systems","description":"Step through the Node.js and Express catalogue backend Sifat Ullah Sharkar built at Cocoon: MongoDB indexing (30% faster), GraphQL, LLM tool calling, RAG.","author":{"@type":"Person","@id":"https://sifu-ewu.github.io/#person","name":"Sifat Ullah Sharkar","url":"https://sifu-ewu.github.io/"},"about":{"@type":"Thing","name":"Created by Cocoon"},"keywords":"Node.js, Express, TypeScript, MongoDB, Sanity CMS, GraphQL, LLM APIs, Docker, GitHub Actions","dateModified":"2026-12-01","image":"https://sifu-ewu.github.io/og/work-cocoon-catalogue-platform.png","isPartOf":{"@id":"https://sifu-ewu.github.io/#site"},"hasPart":[{"@type":"WebPageElement","name":"Step 1: A shopper opens the storefront","text":"Shoppers browse a product catalogue on a Next.js storefront. Every search, sign-in and quote request it makes goes to one place: the backend.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-1"},{"@type":"WebPageElement","name":"Step 2: One backend for the catalogue","text":"I built that backend in Node.js and Express. It covers the three things the platform needs: product search, customer accounts and quote requests.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-2"},{"@type":"WebPageElement","name":"Step 3: Schemas and indexes in MongoDB","text":"Products live in MongoDB. I designed the schemas and the indexing strategies, and queries got 30% faster.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-3"},{"@type":"WebPageElement","name":"Step 4: Content from Sanity over GraphQL","text":"Page content is modelled in Sanity CMS and fetched over GraphQL. I've modelled content this way across 3+ projects, and it cut API response times by 25%.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-4"},{"@type":"WebPageElement","name":"Step 5: LLM features with tool calling and RAG","text":"I integrated LLM APIs into client products. With tool calling, the model can call functions in the backend. With retrieval-augmented generation (RAG), it answers from the product's own content.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-5"},{"@type":"WebPageElement","name":"Step 6: Shipped in containers","text":"Services run in Docker containers. I set up the GitHub Actions pipelines that deploy them to Railway and Vercel.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-6"},{"@type":"WebPageElement","name":"Step 7: What I owned","text":"The Express API, the MongoDB schemas and indexes, the Sanity and GraphQL content layer, the LLM integrations and the deploy pipeline. I also delivered React and Next.js front ends for client e-commerce sites, including a Shopify storefront.","url":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/#step-7"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sifu-ewu.github.io/"},{"@type":"ListItem","position":2,"name":"Created by Cocoon","item":"https://sifu-ewu.github.io/#cocoon"},{"@type":"ListItem","position":3,"name":"One request, five systems","item":"https://sifu-ewu.github.io/work/cocoon/catalogue-platform/"}]}]}</script>
+</head>
+<body class="lesson-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg><span>Sifat Ullah Sharkar</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/#tour">Tour</a>
+    <a href="/#more">Projects</a>
+    <a href="/#about">About</a>
+    <a href="mailto:ullahsifu@gmail.com">Contact</a>
+  </nav>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark theme"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="app">
+<aside class="course" aria-label="Tour contents">
+  <p class="course-h">The tour</p>
+  <div class="chapter">
+  <p class="chapter-t"><span class="num">01</span>Overview</p>
+  <ol><li><a href="/#built">Everything I've built</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">02</span>Created by Cocoon</p>
+  <ol><li><a href="/work/cocoon/catalogue-platform/" aria-current="page">One request, five systems</a></li>
+<li><a href="/work/cocoon/mongodb-indexing/">Making slow queries fast</a></li>
+<li><a href="/work/cocoon/llm-tool-calling-rag/">Teaching the model to look things up</a></li>
+<li><a href="/work/cocoon/docker-ci-cd/">From git push to production</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">03</span>IELTS Bangladesh</p>
+  <ol><li><a href="/work/ielts-bangladesh/elearning-platform/">A whole school in one PHP app</a></li>
+<li><a href="/work/ielts-bangladesh/bkash-subscriptions/">Pay with bKash, unlock the course</a></li>
+<li><a href="/work/ielts-bangladesh/single-device-login/">One login, one device</a></li>
+<li><a href="/work/ielts-bangladesh/watch-progress/">Counting every 5 seconds watched</a></li>
+<li><a href="/work/ielts-bangladesh/cd-mock-test/">An exam that can't lose your essay</a></li>
+<li><a href="/work/ielts-bangladesh/mock-results/">From answers to a band score</a></li>
+<li><a href="/work/ielts-bangladesh/uptime/">Keeping live exams online</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">04</span>Projects</p>
+  <ol><li><a href="/projects/prophit/">Catching a 10% market move</a></li>
+<li><a href="/projects/bengali-rag/">Asking a PDF in Bengali</a></li>
+<li><a href="/projects/land-registry/">Land records nobody can quietly edit</a></li></ol>
+</div>
+</aside>
+<main id="main" class="lesson" data-stepper data-keys>
+  <section class="stage">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#cocoon">Created by Cocoon</a></li></ol></nav>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Lesson 1 of 4 · Created by Cocoon</p>
+        <h1>One request, five systems</h1>
+        <p class="lede">Follow one shopper's request through the backend I built, and see where each piece of my work sits.</p>
+      </div>
+      <ul class="chips"><li>7 steps</li><li>3 min</li><li>Mar 2025 – present</li></ul>
+    </div>
+    <dl class="metrics"><div data-from="2"><dt>MongoDB queries</dt><dd><span class="val">30% faster</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="3"><dt>API responses</dt><dd><span class="val">25% faster</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="3"><dt>Sanity projects</dt><dd><span class="val">3+</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="5"><dt>Deploys to</dt><dd><span class="val">Railway · Vercel</span><span class="pending" aria-hidden="true">—</span></dd></div></dl>
+    <figure class="scene"><svg class="iso" viewBox="-348.6 -179.2 1085.2 650.4" width="1085" height="650" role="img" aria-label="One request, five systems: Step through the Node.js and Express catalogue backend Sifat Ullah Sharkar built at Cocoon: MongoDB indexing (30% faster), GraphQL, LLM tool calling, RAG.">
+<g class="plate"><polygon class="plate-l" points="-334.6,112 242.5,445.2 242.5,457.2 -334.6,124"/><polygon class="plate-r" points="242.5,445.2 722.6,168 722.6,180 242.5,457.2"/><polygon class="plate-top" points="145.5,-165.2 722.6,168 242.5,445.2 -334.6,112"/></g>
+<g class="edges"><path d="M0 0 L145.5 84"/><path d="M145.5 84 L291 168"/><path d="M291 168 L363.7 210 L509.2 126 L582 168"/><path d="M291 168 L436.5 252"/><path d="M291 168 L363.7 210 L218.2 294 L291 336"/><path d="M-48.5 196 L97 280"/><path d="M97 280 L291 168"/></g>
+<g class="routes"><path class="lit" data-s="0" d="M0 0 L145.5 84"/><path class="lit" data-s="1" d="M145.5 84 L291 168"/><path class="lit" data-s="2 6" d="M291 168 L363.7 210 L509.2 126 L582 168"/><path class="lit" data-s="3 6" d="M291 168 L436.5 252"/><path class="lit" data-s="4 6" d="M291 168 L363.7 210 L218.2 294 L291 336"/><path class="lit" data-s="5 6" d="M-48.5 196 L97 280 L291 168"/><path class="lit" data-s="6" d="M0 0 L145.5 84 L291 168"/></g>
+<g class="packets"></g>
+<g class="tile" data-node="shopper" data-a="0 6" style="--tone:#8a94a3">
+<polygon class="side-l" points="-87.3,-16 0,34.4 0,50.4 -87.3,0"/>
+<polygon class="side-r" points="0,34.4 87.3,-16 87.3,0 0,50.4"/>
+<polygon class="top" points="0,-66.4 87.3,-16 0,34.4 -87.3,-16"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 0 -16)"><g transform="translate(-12 -12)" class="glyph"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></g></g>
+</g>
+<g class="tile" data-node="web" data-a="0 1 6" style="--tone:#ec6fa6">
+<polygon class="side-l" points="58.2,68 145.5,118.4 145.5,134.4 58.2,84"/>
+<polygon class="side-r" points="145.5,118.4 232.8,68 232.8,84 145.5,134.4"/>
+<polygon class="top" points="145.5,17.6 232.8,68 145.5,118.4 58.2,68"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 145.492 68)"><g transform="translate(-12 -12)" class="glyph"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></g></g>
+</g>
+<g class="tile" data-node="api" data-a="1 2 3 4 5 6" style="--tone:#6d8cff">
+<polygon class="side-l" points="203.7,152 291,202.4 291,218.4 203.7,168"/>
+<polygon class="side-r" points="291,202.4 378.3,152 378.3,168 291,218.4"/>
+<polygon class="top" points="291,101.6 378.3,152 291,202.4 203.7,152"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 290.985 152)"><g transform="translate(-12 -12)" class="glyph"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></g></g>
+</g>
+<g class="tile" data-node="mongo" data-a="2 6" style="--tone:#34b27b">
+<polygon class="side-l" points="494.7,152 582,202.4 582,218.4 494.7,168"/>
+<polygon class="side-r" points="582,202.4 669.3,152 669.3,168 582,218.4"/>
+<polygon class="top" points="582,101.6 669.3,152 582,202.4 494.7,152"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 581.969 152)"><g transform="translate(-12 -12)" class="glyph"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></g></g>
+</g>
+<g class="tile" data-node="ci" data-a="5 6" style="--tone:#f08a3c">
+<polygon class="side-l" points="-135.8,180 -48.5,230.4 -48.5,246.4 -135.8,196"/>
+<polygon class="side-r" points="-48.5,230.4 38.8,180 38.8,196 -48.5,246.4"/>
+<polygon class="top" points="-48.5,129.6 38.8,180 -48.5,230.4 -135.8,180"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 -48.497 180)"><g transform="translate(-12 -12)" class="glyph"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-5 4.5-10.5 6.5"/></g></g>
+</g>
+<g class="tile" data-node="cms" data-a="3 6" style="--tone:#ef6461">
+<polygon class="side-l" points="349.2,236 436.5,286.4 436.5,302.4 349.2,252"/>
+<polygon class="side-r" points="436.5,286.4 523.8,236 523.8,252 436.5,302.4"/>
+<polygon class="top" points="436.5,185.6 523.8,236 436.5,286.4 349.2,236"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 436.477 236)"><g transform="translate(-12 -12)" class="glyph"><path d="M12 2L2 7l10 5 10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></g></g>
+</g>
+<g class="tile" data-node="deploy" data-a="5 6" style="--tone:#d9ad19">
+<polygon class="side-l" points="9.7,264 97,314.4 97,330.4 9.7,280"/>
+<polygon class="side-r" points="97,314.4 184.3,264 184.3,280 97,330.4"/>
+<polygon class="top" points="97,213.6 184.3,264 97,314.4 9.7,264"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 96.995 264)"><g transform="translate(-12 -12)" class="glyph"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11a4 4 0 0 1-2.5 8z"/></g></g>
+</g>
+<g class="tile" data-node="llm" data-a="4 6" style="--tone:#a77cf3">
+<polygon class="side-l" points="203.7,320 291,370.4 291,386.4 203.7,336"/>
+<polygon class="side-r" points="291,370.4 378.3,320 378.3,336 291,386.4"/>
+<polygon class="top" points="291,269.6 378.3,320 291,370.4 203.7,320"/>
+<g transform="matrix(1.528 0.882 -1.528 0.882 290.985 320)"><g transform="translate(-12 -12)" class="glyph"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></g></g>
+</g>
+<polygon class="glow" data-s="0 6" points="0,-71.4 96.3,-16 0,39.4 -96.3,-16"/><polygon class="glow" data-s="0 1 6" points="145.5,12.6 241.8,68 145.5,123.4 49.2,68"/><polygon class="glow" data-s="1 2 3 4 5 6" points="291,96.6 387.3,152 291,207.4 194.7,152"/><polygon class="glow" data-s="2 6" points="582,96.6 678.3,152 582,207.4 485.7,152"/><polygon class="glow" data-s="5 6" points="-48.5,124.6 47.8,180 -48.5,235.4 -144.8,180"/><polygon class="glow" data-s="3 6" points="436.5,180.6 532.8,236 436.5,291.4 340.2,236"/><polygon class="glow" data-s="5 6" points="97,208.6 193.3,264 97,319.4 0.7,264"/><polygon class="glow" data-s="4 6" points="291,264.6 387.3,320 291,375.4 194.7,320"/>
+<g class="name"><rect x="-36.5" y="-100.4" width="73.1" height="24" rx="12"/><text x="0" y="-84.4" text-anchor="middle">Shopper</text></g><g class="name"><rect x="68.8" y="-16.4" width="153.4" height="24" rx="12"/><text x="145.5" y="-0.4" text-anchor="middle">Next.js storefront</text></g><g class="name"><rect x="239.8" y="67.6" width="102.3" height="24" rx="12"/><text x="291" y="83.6" text-anchor="middle">Express API</text></g><g class="name"><rect x="545.4" y="67.6" width="73.1" height="24" rx="12"/><text x="582" y="83.6" text-anchor="middle">MongoDB</text></g><g class="name"><rect x="-110.6" y="95.6" width="124.2" height="24" rx="12"/><text x="-48.5" y="111.6" text-anchor="middle">GitHub Actions</text></g><g class="name"><rect x="389" y="151.6" width="95" height="24" rx="12"/><text x="436.5" y="167.6" text-anchor="middle">Sanity CMS</text></g><g class="name"><rect x="27.6" y="179.6" width="138.8" height="24" rx="12"/><text x="97" y="195.6" text-anchor="middle">Railway · Vercel</text></g><g class="name"><rect x="250.8" y="235.6" width="80.4" height="24" rx="12"/><text x="291" y="251.6" text-anchor="middle">LLM APIs</text></g>
+<g class="pill" data-s="0"><rect x="102.9" y="146.4" width="85.1" height="24" rx="12"/><circle cx="116.9" cy="158.4" r="3.5"/><text x="126.9" y="162.4">Next.js</text></g><g class="pill" data-s="1"><rect x="179.1" y="37.6" width="223.8" height="24" rx="12"/><circle cx="193.1" cy="49.6" r="3.5"/><text x="203.1" y="53.6">search · accounts · quotes</text></g><g class="pill" data-s="2"><rect x="499.3" y="37.6" width="165.4" height="24" rx="12"/><circle cx="513.3" cy="49.6" r="3.5"/><text x="523.3" y="53.6">queries 30% faster</text></g><g class="pill" data-s="3"><rect x="331.9" y="314.4" width="209.2" height="24" rx="12"/><circle cx="345.9" cy="326.4" r="3.5"/><text x="355.9" y="330.4">API responses 25% faster</text></g><g class="pill" data-s="4"><rect x="208.3" y="398.4" width="165.4" height="24" rx="12"/><circle cx="222.3" cy="410.4" r="3.5"/><text x="232.3" y="414.4">tool calling · RAG</text></g><g class="pill" data-s="5"><rect x="58.1" y="342.4" width="77.8" height="24" rx="12"/><circle cx="72.1" cy="354.4" r="3.5"/><text x="82.1" y="358.4">Docker</text></g>
+</svg></figure>
+    <ol class="timeline"><li><a href="#step-1" data-goto="0"><span class="n">1</span><span class="t">Storefront</span></a></li>
+<li><a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Express API</span></a></li>
+<li><a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">MongoDB</span></a></li>
+<li><a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Sanity</span></a></li>
+<li><a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">LLM</span></a></li>
+<li><a href="#step-6" data-goto="5"><span class="n">6</span><span class="t">Deploy</span></a></li>
+<li><a href="#step-7" data-goto="6"><span class="n">7</span><span class="t">Recap</span></a></li></ol>
+  </section>
+  <aside class="panel" aria-label="Lesson steps">
+    <div class="panel-card">
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps"><li id="step-1" data-step data-short="Storefront">
+        <p class="step-meta">Step 1 of 7<span class="tag">Request</span></p>
+        <h2>A shopper opens the storefront</h2>
+        <p>Shoppers browse a product catalogue on a Next.js storefront. Every search, sign-in and quote request it makes goes to one place: the backend.</p>
+      </li>
+<li id="step-2" data-step data-short="Express API">
+        <p class="step-meta">Step 2 of 7<span class="tag">API</span></p>
+        <h2>One backend for the catalogue</h2>
+        <p>I built that backend in Node.js and Express. It covers the three things the platform needs: product search, customer accounts and quote requests.</p>
+      </li>
+<li id="step-3" data-step data-short="MongoDB">
+        <p class="step-meta">Step 3 of 7<span class="tag">Database</span></p>
+        <h2>Schemas and indexes in MongoDB</h2>
+        <p>Products live in MongoDB. I designed the schemas and the indexing strategies, and queries got 30% faster.</p>
+      </li>
+<li id="step-4" data-step data-short="Sanity">
+        <p class="step-meta">Step 4 of 7<span class="tag">Content</span></p>
+        <h2>Content from Sanity over GraphQL</h2>
+        <p>Page content is modelled in Sanity CMS and fetched over GraphQL. I've modelled content this way across 3+ projects, and it cut API response times by 25%.</p>
+      </li>
+<li id="step-5" data-step data-short="LLM">
+        <p class="step-meta">Step 5 of 7<span class="tag">AI</span></p>
+        <h2>LLM features with tool calling and RAG</h2>
+        <p>I integrated LLM APIs into client products. With tool calling, the model can call functions in the backend. With retrieval-augmented generation (RAG), it answers from the product's own content.</p>
+      </li>
+<li id="step-6" data-step data-short="Deploy">
+        <p class="step-meta">Step 6 of 7<span class="tag">DevOps</span></p>
+        <h2>Shipped in containers</h2>
+        <p>Services run in Docker containers. I set up the GitHub Actions pipelines that deploy them to Railway and Vercel.</p>
+      </li>
+<li id="step-7" data-step data-short="Recap">
+        <p class="step-meta">Step 7 of 7<span class="tag">Recap</span></p>
+        <h2>What I owned</h2>
+        <p>The Express API, the MongoDB schemas and indexes, the Sanity and GraphQL content layer, the LLM integrations and the deploy pipeline. I also delivered React and Next.js front ends for client e-commerce sites, including a Shopify storefront.</p>
+      </li></ol>
+      <div class="controls">
+        <button type="button" class="btn" data-prev><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button type="button" class="btn primary" data-next data-end-href="/work/cocoon/mongodb-indexing/" data-end-label="Next lesson: Making slow queries fast">Next</button>
+      </div>
+      <p class="hint">Tip: the ← and → keys work too.</p>
+    </div>
+    <div class="panel-card">
+      <h2 class="h-sm">Stack</h2>
+      <ul class="tags"><li>Node.js</li>
+<li>Express</li>
+<li>TypeScript</li>
+<li>MongoDB</li>
+<li>Sanity CMS</li>
+<li>GraphQL</li>
+<li>LLM APIs</li>
+<li>Docker</li>
+<li>GitHub Actions</li></ul>
+      
+    </div>
+    <nav class="panel-card pager" aria-label="More lessons">
+      <span></span>
+      <a class="next" href="/work/cocoon/mongodb-indexing/"><span class="kicker">Next</span>Making slow queries fast</a>
+    </nav>
+    <div class="panel-card hire">
+      <p class="hire-kicker">Like how this was built?</p>
+      <h2>Let's talk backend and AI.</h2>
+      <div class="cta"><a class="btn primary small" href="mailto:ullahsifu@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>Email me</a><a class="btn ghost-light small" href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></div>
+    </div>
+  </aside>
+</main>
+</div>
+<footer class="footer">
+  <p>© 2026 · <a href="mailto:ullahsifu@gmail.com">ullahsifu@gmail.com</a> · <a href="https://github.com/sifu-ewu" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></p>
+  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+</footer>
+</body>
+</html>

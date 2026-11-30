@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer-delivered IELTS mock test · Sifat Ullah Sharkar</title>
+<meta name="description" content="How cd.ieltsbd.co runs an IELTS mock on WordPress: HMAC sign-on, a campus gate, Listening stall recovery, essay save guards and auto-submit.">
+<meta name="author" content="Sifat Ullah Sharkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130">
+<link rel="canonical" href="https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/">
+<link rel="me" href="https://github.com/sifu-ewu">
+<link rel="me" href="https://www.linkedin.com/in/sifu-ewu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sifat Ullah Sharkar">
+<meta property="og:title" content="Computer-delivered IELTS mock test · Sifat Ullah Sharkar">
+<meta property="og:description" content="How cd.ieltsbd.co runs an IELTS mock on WordPress: HMAC sign-on, a campus gate, Listening stall recovery, essay save guards and auto-submit.">
+<meta property="og:url" content="https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/">
+<meta property="og:image" content="https://sifu-ewu.github.io/og/work-ielts-bangladesh-cd-mock-test.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagram: An exam that can't lose your essay">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sifu-ewu.github.io/og/work-ielts-bangladesh-cd-mock-test.png">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpolygon%20points%3D%2213%2C2%2024%2C8%2013%2C14%202%2C8%22%20fill%3D%22%230e8f86%22%2F%3E%3Cpolygon%20points%3D%222%2C8%2013%2C14%2013%2C25%202%2C19%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%2213%2C14%2024%2C8%2024%2C19%2013%2C25%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"></noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#article","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/","headline":"Computer-delivered IELTS mock test","name":"An exam that can't lose your essay","description":"How cd.ieltsbd.co runs an IELTS mock on WordPress: HMAC sign-on, a campus gate, Listening stall recovery, essay save guards and auto-submit.","author":{"@type":"Person","@id":"https://sifu-ewu.github.io/#person","name":"Sifat Ullah Sharkar","url":"https://sifu-ewu.github.io/"},"about":{"@type":"Thing","name":"IELTS Bangladesh"},"keywords":"PHP, WordPress, WooCommerce, ProQyz LMS, mu-plugins, JavaScript","dateModified":"2026-12-01","image":"https://sifu-ewu.github.io/og/work-ielts-bangladesh-cd-mock-test.png","isPartOf":{"@id":"https://sifu-ewu.github.io/#site"},"hasPart":[{"@type":"WebPageElement","name":"Step 1: Signed in from ieltsbd.co","text":"The link from ieltsbd.co carries an email, a time, a nonce and an HMAC-SHA256 signature. WordPress checks HTTPS, the 60-second window and the signature, then burns the nonce. A first visit creates a student account; an existing role is never changed.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-1"},{"@type":"WebPageElement","name":"Step 2: Offline students: campus PCs only","text":"Students in offline batches may only sit mocks on a campus PC, which sends a header from a browser extension. Without it, tests are blocked, while results and review pages stay open.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-2"},{"@type":"WebPageElement","name":"Step 3: Fix the plugin without forking it","text":"The test engine is a vendor plugin that updates itself, so it's never edited. Must-use plugins change it from outside: WordPress hooks, output buffers, a SQL query filter, and AJAX hooks that run before the vendor's.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-3"},{"@type":"WebPageElement","name":"Step 4: Audio that doesn't stall","text":"Audio preloads before the test, and Start stays disabled until it can play through (or 2 minutes pass). If playback freezes for 8 seconds, it's nudged up to 3 times, never reloaded: a reload once broke live exams.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-4"},{"@type":"WebPageElement","name":"Step 5: Essays can't be wiped","text":"An autosave could replace a long essay with a near-empty one. A guard runs before the vendor's save: if the stored essay has 40+ words and the new one is at most 35% of it, the stored text is kept. A browser backup restores it too.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-5"},{"@type":"WebPageElement","name":"Step 6: Time's up: submit, don't redirect","text":"The vendor's time-up popup redirected after 3 seconds, sometimes before the essay was saved. It's removed; when time runs out, the test submits itself, and a failed or slow (20 s) submit is retried instead of redirecting.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-6"},{"@type":"WebPageElement","name":"Step 7: Scored the moment it ends","text":"When the result page opens, Listening and Reading are marked straight away and the report is saved with the sitting, so students see their bands without waiting for staff.","url":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/#step-7"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sifu-ewu.github.io/"},{"@type":"ListItem","position":2,"name":"IELTS Bangladesh","item":"https://sifu-ewu.github.io/#ieltsbd"},{"@type":"ListItem","position":3,"name":"An exam that can't lose your essay","item":"https://sifu-ewu.github.io/work/ielts-bangladesh/cd-mock-test/"}]}]}</script>
+</head>
+<body class="lesson-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg><span>Sifat Ullah Sharkar</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/#tour">Tour</a>
+    <a href="/#more">Projects</a>
+    <a href="/#about">About</a>
+    <a href="mailto:ullahsifu@gmail.com">Contact</a>
+  </nav>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark theme"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="app">
+<aside class="course" aria-label="Tour contents">
+  <p class="course-h">The tour</p>
+  <div class="chapter">
+  <p class="chapter-t"><span class="num">01</span>Overview</p>
+  <ol><li><a href="/#built">Everything I've built</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">02</span>Created by Cocoon</p>
+  <ol><li><a href="/work/cocoon/catalogue-platform/">One request, five systems</a></li>
+<li><a href="/work/cocoon/mongodb-indexing/">Making slow queries fast</a></li>
+<li><a href="/work/cocoon/llm-tool-calling-rag/">Teaching the model to look things up</a></li>
+<li><a href="/work/cocoon/docker-ci-cd/">From git push to production</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">03</span>IELTS Bangladesh</p>
+  <ol><li><a href="/work/ielts-bangladesh/elearning-platform/">A whole school in one PHP app</a></li>
+<li><a href="/work/ielts-bangladesh/bkash-subscriptions/">Pay with bKash, unlock the course</a></li>
+<li><a href="/work/ielts-bangladesh/single-device-login/">One login, one device</a></li>
+<li><a href="/work/ielts-bangladesh/watch-progress/">Counting every 5 seconds watched</a></li>
+<li><a href="/work/ielts-bangladesh/cd-mock-test/" aria-current="page">An exam that can't lose your essay</a></li>
+<li><a href="/work/ielts-bangladesh/mock-results/">From answers to a band score</a></li>
+<li><a href="/work/ielts-bangladesh/uptime/">Keeping live exams online</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">04</span>Projects</p>
+  <ol><li><a href="/projects/prophit/">Catching a 10% market move</a></li>
+<li><a href="/projects/bengali-rag/">Asking a PDF in Bengali</a></li>
+<li><a href="/projects/land-registry/">Land records nobody can quietly edit</a></li></ol>
+</div>
+</aside>
+<main id="main" class="lesson" data-stepper data-keys>
+  <section class="stage">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#ieltsbd">IELTS Bangladesh</a></li></ol></nav>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Lesson 5 of 7 · IELTS Bangladesh</p>
+        <h1>An exam that can't lose your essay</h1>
+        <p class="lede">A full IELTS mock on WordPress and a vendor test plugin I never edited: every fix lives in must-use plugins around it.</p>
+      </div>
+      <ul class="chips"><li>7 steps</li><li>3 min</li><li>cd.ieltsbd.co</li></ul>
+    </div>
+    <dl class="metrics"><div data-from="0"><dt>Sign-in</dt><dd><span class="val">signed link · 60 s</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="3"><dt>Listening</dt><dd><span class="val">stall recovery</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="4"><dt>Writing</dt><dd><span class="val">never lost</span><span class="pending" aria-hidden="true">—</span></dd></div></dl>
+    <figure class="scene"><svg class="flat exam" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="An exam that can't lose your essay"><rect x="14" y="10" width="692" height="380" rx="14" class="screen"/><rect class="bar" x="14" y="10" width="692" height="38" rx="14"/><text x="34" y="34" class="lbl sm" text-anchor="start">cd.ieltsbd.co · full mock test</text>
+<g data-s="0 1 2 3 4 6"><text x="686" y="34" class="lbl" text-anchor="end">39:12</text></g><g data-s="5"><text x="686" y="34" class="lbl alertc" text-anchor="end">00:00</text></g>
+<g class="tab" data-a="3"><rect x="30" y="58" width="102" height="28" rx="8" class="card"/><text x="81" y="77" class="tiny" text-anchor="middle">Listening</text></g><g class="tab" data-a=""><rect x="140" y="58" width="102" height="28" rx="8" class="card"/><text x="191" y="77" class="tiny" text-anchor="middle">Reading</text></g><g class="tab" data-a="4 5"><rect x="250" y="58" width="102" height="28" rx="8" class="card"/><text x="301" y="77" class="tiny" text-anchor="middle">Writing</text></g><g class="tab" data-a="6"><rect x="360" y="58" width="102" height="28" rx="8" class="card"/><text x="411" y="77" class="tiny" text-anchor="middle">Results</text></g><g data-s="0"><g class="node" style="--tone:#f08a3c"><rect x="40" y="120" width="170" height="52" rx="10" class="card toned" style="--tone:#f08a3c"/><g transform="translate(51 137) scale(0.75)" fill="none" stroke="#f08a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></g><text x="76" y="151" class="lbl" text-anchor="start">ieltsbd.co</text></g><g class="wire"><path d="M214 146 L300 146"/><polygon points="298,146 290.8,149.5 290.8,142.5"/></g><path class="lit" data-s="0" d="M214 146 L300 146"/><g class="pill"><rect x="206.4" y="116" width="101.2" height="24" rx="12"/><text x="257" y="132" class="" text-anchor="middle">signed link</text></g>
+<g class="check ok"><circle cx="330" cy="124" r="9"/><text x="330" y="128" class="mark" text-anchor="middle">✓</text><text x="348" y="128" class="lbl sm" text-anchor="start">HTTPS only</text></g><g class="check ok"><circle cx="330" cy="154" r="9"/><text x="330" y="158" class="mark" text-anchor="middle">✓</text><text x="348" y="158" class="lbl sm" text-anchor="start">signed 12 s ago · window 60 s</text></g><g class="check ok"><circle cx="330" cy="184" r="9"/><text x="330" y="188" class="mark" text-anchor="middle">✓</text><text x="348" y="188" class="lbl sm" text-anchor="start">HMAC-SHA256 matches (hash_equals)</text></g><g class="check ok"><circle cx="330" cy="214" r="9"/><text x="330" y="218" class="mark" text-anchor="middle">✓</text><text x="348" y="218" class="lbl sm" text-anchor="start">nonce burned · can't be replayed</text></g><g class="check ok"><circle cx="330" cy="244" r="9"/><text x="330" y="248" class="mark" text-anchor="middle">✓</text><text x="348" y="248" class="lbl sm" text-anchor="start">first visit: student account created</text></g></g><g data-s="1"><g class="node" style="--tone:#34b27b"><rect x="40" y="120" width="300" height="70" rx="10" class="card toned" style="--tone:#34b27b"/><g transform="translate(51 146) scale(0.75)" fill="none" stroke="#34b27b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></g><text x="76" y="153" class="lbl" text-anchor="start">Campus PC</text><text x="76" y="169" class="sub" text-anchor="start">X-IELTS-DEVICE: IELTSBD-PC-07</text></g><g class="check ok"><circle cx="60" cy="216" r="9"/><text x="60" y="220" class="mark" text-anchor="middle">✓</text><text x="78" y="220" class="lbl sm" text-anchor="start">mock tests open</text></g>
+<g class="node" style="--tone:#ef6461"><rect x="380" y="120" width="300" height="70" rx="10" class="card toned" style="--tone:#ef6461"/><g transform="translate(391 146) scale(0.75)" fill="none" stroke="#ef6461" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></g><text x="416" y="153" class="lbl" text-anchor="start">Home laptop (offline batch)</text><text x="416" y="169" class="sub" text-anchor="start">no lab header</text></g><g class="check no"><circle cx="400" cy="216" r="9"/><text x="400" y="220" class="mark" text-anchor="middle">✕</text><text x="418" y="220" class="lbl sm" text-anchor="start">tests blocked</text></g><g class="check ok"><circle cx="400" cy="246" r="9"/><text x="400" y="250" class="mark" text-anchor="middle">✓</text><text x="418" y="250" class="lbl sm" text-anchor="start">results and reviews still open</text></g></g><g data-s="2"><rect x="250" y="170" width="220" height="90" rx="14" class="card toned" style="--tone:#8a94a3"/><text x="360" y="208" class="lbl" text-anchor="middle">ProQyz test plugin</text><text x="360" y="230" class="tiny dim" text-anchor="middle">never edited</text>
+<g class="pill ok"><rect x="121" y="118" width="58" height="24" rx="12"/><text x="150" y="134" class="" text-anchor="middle">hooks</text></g><g class="wire thin"><path d="M210 140 L250 176"/><polygon points="248.5,174.7 240.8,172.4 245.5,167.3"/></g><g class="pill ok"><rect x="508.6" y="118" width="122.8" height="24" rx="12"/><text x="570" y="134" class="" text-anchor="middle">output buffers</text></g><g class="wire thin"><path d="M510 140 L470 176"/><polygon points="471.5,174.7 474.5,167.3 479.2,172.4"/></g><g class="pill ok"><rect x="95.8" y="288" width="108.4" height="24" rx="12"/><text x="150" y="304" class="" text-anchor="middle">query filter</text></g><g class="wire thin"><path d="M210 290 L250 254"/><polygon points="248.5,255.3 245.5,262.7 240.8,257.6"/></g><g class="pill ok"><rect x="501.4" y="288" width="137.2" height="24" rx="12"/><text x="570" y="304" class="" text-anchor="middle">early AJAX hooks</text></g><g class="wire thin"><path d="M510 290 L470 254"/><polygon points="471.5,255.3 479.2,257.6 474.5,262.7"/></g>
+<text x="360" y="360" class="tiny dim" text-anchor="middle">27 must-use plugins change it from outside</text></g><g data-s="3"><text x="40" y="120" class="lbl sm" text-anchor="start">Part 2 · audio</text><rect class="wave buf play" x="40" y="215" width="7" height="10" rx="2"/><rect class="wave buf play" x="50.6" y="202.5" width="7" height="34.9" rx="2"/><rect class="wave buf play" x="61.2" y="195.2" width="7" height="49.5" rx="2"/><rect class="wave buf play" x="71.8" y="195.8" width="7" height="48.3" rx="2"/><rect class="wave buf play" x="82.4" y="203.3" width="7" height="33.4" rx="2"/><rect class="wave buf play" x="93" y="209" width="7" height="21.9" rx="2"/><rect class="wave buf play" x="103.6" y="198.7" width="7" height="42.6" rx="2"/><rect class="wave buf play" x="114.2" y="195.3" width="7" height="49.4" rx="2"/><rect class="wave buf play" x="124.8" y="199.8" width="7" height="40.5" rx="2"/><rect class="wave buf play" x="135.39999999999998" y="208.7" width="7" height="22.6" rx="2"/><rect class="wave buf play" x="146" y="203.8" width="7" height="32.3" rx="2"/><rect class="wave buf play" x="156.6" y="196.7" width="7" height="46.6" rx="2"/><rect class="wave buf play" x="167.2" y="197.5" width="7" height="45.1" rx="2"/><rect class="wave buf play" x="177.79999999999998" y="205.1" width="7" height="29.8" rx="2"/><rect class="wave buf play" x="188.4" y="202.8" width="7" height="34.5" rx="2"/><rect class="wave buf play" x="199" y="200" width="7" height="39.9" rx="2"/><rect class="wave buf play" x="209.6" y="196.9" width="7" height="46.3" rx="2"/><rect class="wave buf play" x="220.2" y="201.5" width="7" height="37" rx="2"/><rect class="wave buf play" x="230.79999999999998" y="209.9" width="7" height="20.1" rx="2"/><rect class="wave buf play" x="241.4" y="197.6" width="7" height="44.8" rx="2"/><rect class="wave buf play" x="252" y="198.2" width="7" height="43.7" rx="2"/><rect class="wave buf play" x="262.6" y="199.1" width="7" height="41.8" rx="2"/><rect class="wave buf play" x="273.2" y="206.8" width="7" height="26.3" rx="2"/><rect class="wave buf play" x="283.79999999999995" y="204" width="7" height="32" rx="2"/><rect class="wave buf" x="294.4" y="193.9" width="7" height="52.2" rx="2"/><rect class="wave buf" x="305" y="198.4" width="7" height="43.2" rx="2"/><rect class="wave buf" x="315.59999999999997" y="203.2" width="7" height="33.6" rx="2"/><rect class="wave buf" x="326.2" y="211.1" width="7" height="17.7" rx="2"/><rect class="wave buf" x="336.8" y="198.9" width="7" height="42.2" rx="2"/><rect class="wave buf" x="347.4" y="192.1" width="7" height="55.8" rx="2"/><rect class="wave buf" x="358" y="200.8" width="7" height="38.4" rx="2"/><rect class="wave buf" x="368.59999999999997" y="208.6" width="7" height="22.8" rx="2"/><rect class="wave buf" x="379.2" y="205.2" width="7" height="29.5" rx="2"/><rect class="wave buf" x="389.8" y="195.3" width="7" height="49.4" rx="2"/><rect class="wave buf" x="400.4" y="192.5" width="7" height="55" rx="2"/><rect class="wave buf" x="411" y="204.9" width="7" height="30.1" rx="2"/><rect class="wave buf" x="421.59999999999997" y="212.4" width="7" height="15.3" rx="2"/><rect class="wave buf" x="432.2" y="200.2" width="7" height="39.6" rx="2"/><rect class="wave" x="442.8" y="193.6" width="7" height="52.8" rx="2"/><rect class="wave" x="453.4" y="194.9" width="7" height="50.1" rx="2"/><rect class="wave" x="464" y="210.4" width="7" height="19.2" rx="2"/><rect class="wave" x="474.59999999999997" y="206.5" width="7" height="27" rx="2"/><rect class="wave" x="485.2" y="196.7" width="7" height="46.7" rx="2"/><rect class="wave" x="495.8" y="194" width="7" height="51.9" rx="2"/><rect class="wave" x="506.4" y="199.2" width="7" height="41.6" rx="2"/><rect class="wave" x="517" y="213.6" width="7" height="12.9" rx="2"/><rect class="wave" x="527.5999999999999" y="201.5" width="7" height="37" rx="2"/><rect class="wave" x="538.2" y="195.1" width="7" height="49.9" rx="2"/><rect class="wave" x="548.8" y="196.6" width="7" height="46.8" rx="2"/><rect class="wave" x="559.4" y="204.7" width="7" height="30.7" rx="2"/><rect class="wave" x="570" y="207.7" width="7" height="24.6" rx="2"/><rect class="wave" x="580.6" y="198" width="7" height="43.9" rx="2"/><rect class="wave" x="591.1999999999999" y="195.6" width="7" height="48.8" rx="2"/><rect class="wave" x="601.8" y="200.9" width="7" height="38.2" rx="2"/><rect class="wave" x="612.4" y="207.3" width="7" height="25.4" rx="2"/><rect class="wave" x="623" y="202.8" width="7" height="34.4" rx="2"/><rect class="wave" x="633.6" y="196.5" width="7" height="46.9" rx="2"/><rect class="wave" x="644.1999999999999" y="198.3" width="7" height="43.5" rx="2"/><rect class="wave" x="654.8" y="206.4" width="7" height="27.1" rx="2"/><rect class="wave" x="665.4" y="201.5" width="7" height="37.1" rx="2"/><line class="playhead" x1="294.4" x2="294.4" y1="180" y2="262"/>
+<g class="pill hot"><rect x="161" y="278" width="266.8" height="24" rx="12"/><text x="294.4" y="294" class="" text-anchor="middle">no progress for 8 s → nudge 1 of 3</text></g><text x="40" y="340" class="tiny dim" text-anchor="start">buffered before Start · never reloaded mid-exam</text></g><g data-s="4"><rect x="30" y="110" width="440" height="210" rx="10" class="card"/><rect class="txt" x="44" y="132" width="380" height="8" rx="4"/><rect class="txt" x="44" y="154" width="400" height="8" rx="4"/><rect class="txt" x="44" y="176" width="360" height="8" rx="4"/><rect class="txt" x="44" y="198" width="410" height="8" rx="4"/><rect class="txt" x="44" y="220" width="390" height="8" rx="4"/><rect class="txt" x="44" y="242" width="300" height="8" rx="4"/><rect class="txt" x="44" y="264" width="400" height="8" rx="4"/><rect class="txt" x="44" y="286" width="250" height="8" rx="4"/><text x="44" y="306" class="lbl sm" text-anchor="start">Words: 312</text>
+<rect x="500" y="120" width="190" height="74" rx="10" class="card toned" style="--tone:#ef6461"/><text x="514" y="144" class="lbl sm" text-anchor="start">autosave: 41 words</text><text x="514" y="166" class="tiny" text-anchor="start">41 ≤ 35% of 312</text><text x="514" y="182" class="tiny strong" text-anchor="start">→ rejected</text>
+<rect x="500" y="214" width="190" height="54" rx="10" class="card toned" style="--tone:#34b27b"/><text x="514" y="246" class="lbl sm" text-anchor="start">kept: 312 words</text></g><g data-s="5"><text x="360" y="170" class="huge alertc" text-anchor="middle">00:00</text><g class="pill hot"><rect x="262.6" y="202" width="194.8" height="24" rx="12"/><text x="360" y="218" class="" text-anchor="middle">time's up → submitQuiz()</text></g>
+<g class="check ok"><circle cx="230" cy="256" r="9"/><text x="230" y="260" class="mark" text-anchor="middle">✓</text><text x="248" y="260" class="lbl sm" text-anchor="start">submitted · no blind redirect</text></g><g class="check ok"><circle cx="230" cy="286" r="9"/><text x="230" y="290" class="mark" text-anchor="middle">✓</text><text x="248" y="290" class="lbl sm" text-anchor="start">failed or &gt; 20 s? retry, keep the page</text></g><g class="strike"><text x="360" y="340" class="tiny dim" text-anchor="middle">popup → redirect in 3 s</text></g></g><g data-s="6"><rect x="150" y="126" width="200" height="124" rx="12" class="card toned" style="--tone:#f08a3c"/><text x="250" y="156" class="lbl sm" text-anchor="middle">Listening</text><text x="250" y="222" class="huge" text-anchor="middle">7.0</text><rect x="370" y="126" width="200" height="124" rx="12" class="card toned" style="--tone:#6d8cff"/><text x="470" y="156" class="lbl sm" text-anchor="middle">Reading</text><text x="470" y="222" class="huge" text-anchor="middle">6.5</text>
+<text x="360" y="280" class="tiny dim" text-anchor="middle">marked the moment the result page opens</text><text x="150" y="320" class="dim" text-anchor="start">example data</text></g></svg></figure>
+    <ol class="timeline"><li><a href="#step-1" data-goto="0"><span class="n">1</span><span class="t">SSO</span></a></li>
+<li><a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Gate</span></a></li>
+<li><a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">Vendor</span></a></li>
+<li><a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Listening</span></a></li>
+<li><a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">Save</span></a></li>
+<li><a href="#step-6" data-goto="5"><span class="n">6</span><span class="t">Time-up</span></a></li>
+<li><a href="#step-7" data-goto="6"><span class="n">7</span><span class="t">Score</span></a></li></ol>
+  </section>
+  <aside class="panel" aria-label="Lesson steps">
+    <div class="panel-card">
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps"><li id="step-1" data-step data-short="SSO">
+        <p class="step-meta">Step 1 of 7<span class="tag">Sign-in</span></p>
+        <h2>Signed in from ieltsbd.co</h2>
+        <p>The link from ieltsbd.co carries an email, a time, a nonce and an HMAC-SHA256 signature. WordPress checks HTTPS, the 60-second window and the signature, then burns the nonce. A first visit creates a student account; an existing role is never changed.</p>
+      </li>
+<li id="step-2" data-step data-short="Gate">
+        <p class="step-meta">Step 2 of 7<span class="tag">Access</span></p>
+        <h2>Offline students: campus PCs only</h2>
+        <p>Students in offline batches may only sit mocks on a campus PC, which sends a header from a browser extension. Without it, tests are blocked, while results and review pages stay open.</p>
+      </li>
+<li id="step-3" data-step data-short="Vendor">
+        <p class="step-meta">Step 3 of 7<span class="tag">Design</span></p>
+        <h2>Fix the plugin without forking it</h2>
+        <p>The test engine is a vendor plugin that updates itself, so it's never edited. Must-use plugins change it from outside: WordPress hooks, output buffers, a SQL query filter, and AJAX hooks that run before the vendor's.</p>
+      </li>
+<li id="step-4" data-step data-short="Listening">
+        <p class="step-meta">Step 4 of 7<span class="tag edge">Edge case</span></p>
+        <h2>Audio that doesn't stall</h2>
+        <p>Audio preloads before the test, and Start stays disabled until it can play through (or 2 minutes pass). If playback freezes for 8 seconds, it's nudged up to 3 times, never reloaded: a reload once broke live exams.</p>
+      </li>
+<li id="step-5" data-step data-short="Save">
+        <p class="step-meta">Step 5 of 7<span class="tag edge">Edge case</span></p>
+        <h2>Essays can't be wiped</h2>
+        <p>An autosave could replace a long essay with a near-empty one. A guard runs before the vendor's save: if the stored essay has 40+ words and the new one is at most 35% of it, the stored text is kept. A browser backup restores it too.</p>
+      </li>
+<li id="step-6" data-step data-short="Time-up">
+        <p class="step-meta">Step 6 of 7<span class="tag edge">Edge case</span></p>
+        <h2>Time's up: submit, don't redirect</h2>
+        <p>The vendor's time-up popup redirected after 3 seconds, sometimes before the essay was saved. It's removed; when time runs out, the test submits itself, and a failed or slow (20 s) submit is retried instead of redirecting.</p>
+      </li>
+<li id="step-7" data-step data-short="Score">
+        <p class="step-meta">Step 7 of 7<span class="tag">Scoring</span></p>
+        <h2>Scored the moment it ends</h2>
+        <p>When the result page opens, Listening and Reading are marked straight away and the report is saved with the sitting, so students see their bands without waiting for staff.</p>
+      </li></ol>
+      <div class="controls">
+        <button type="button" class="btn" data-prev><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button type="button" class="btn primary" data-next data-end-href="/work/ielts-bangladesh/mock-results/" data-end-label="Next lesson: From answers to a band score">Next</button>
+      </div>
+      <p class="hint">Tip: the ← and → keys work too.</p>
+    </div>
+    <div class="panel-card">
+      <h2 class="h-sm">Stack</h2>
+      <ul class="tags"><li>PHP</li>
+<li>WordPress</li>
+<li>WooCommerce</li>
+<li>ProQyz LMS</li>
+<li>mu-plugins</li>
+<li>JavaScript</li></ul>
+      <p class="ext"><a href="https://cd.ieltsbd.co">Live site <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a></p>
+    </div>
+    <nav class="panel-card pager" aria-label="More lessons">
+      <a href="/work/ielts-bangladesh/watch-progress/"><span class="kicker">Previous</span>Counting every 5 seconds watched</a>
+      <a class="next" href="/work/ielts-bangladesh/mock-results/"><span class="kicker">Next</span>From answers to a band score</a>
+    </nav>
+    <div class="panel-card hire">
+      <p class="hire-kicker">Like how this was built?</p>
+      <h2>Let's talk backend and AI.</h2>
+      <div class="cta"><a class="btn primary small" href="mailto:ullahsifu@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>Email me</a><a class="btn ghost-light small" href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></div>
+    </div>
+  </aside>
+</main>
+</div>
+<footer class="footer">
+  <p>© 2026 · <a href="mailto:ullahsifu@gmail.com">ullahsifu@gmail.com</a> · <a href="https://github.com/sifu-ewu" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></p>
+  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+</footer>
+</body>
+</html>

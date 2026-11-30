@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengali–English RAG with ChromaDB · Sifat Ullah Sharkar</title>
+<meta name="description" content="How a Bengali–English RAG system works: PDF extraction with OCR fallback, sentence-aware chunks, ChromaDB search, chat memory and evaluation.">
+<meta name="author" content="Sifat Ullah Sharkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130">
+<link rel="canonical" href="https://sifu-ewu.github.io/projects/bengali-rag/">
+<link rel="me" href="https://github.com/sifu-ewu">
+<link rel="me" href="https://www.linkedin.com/in/sifu-ewu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sifat Ullah Sharkar">
+<meta property="og:title" content="Bengali–English RAG with ChromaDB · Sifat Ullah Sharkar">
+<meta property="og:description" content="How a Bengali–English RAG system works: PDF extraction with OCR fallback, sentence-aware chunks, ChromaDB search, chat memory and evaluation.">
+<meta property="og:url" content="https://sifu-ewu.github.io/projects/bengali-rag/">
+<meta property="og:image" content="https://sifu-ewu.github.io/og/projects-bengali-rag.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagram: Asking a PDF in Bengali">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sifu-ewu.github.io/og/projects-bengali-rag.png">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpolygon%20points%3D%2213%2C2%2024%2C8%2013%2C14%202%2C8%22%20fill%3D%22%230e8f86%22%2F%3E%3Cpolygon%20points%3D%222%2C8%2013%2C14%2013%2C25%202%2C19%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%2213%2C14%2024%2C8%2024%2C19%2013%2C25%22%20fill%3D%22%230e8f86%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"></noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&amp;display=swap&amp;text=%20%26ABCDEGIKNRSaehklrsv"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://sifu-ewu.github.io/projects/bengali-rag/#article","url":"https://sifu-ewu.github.io/projects/bengali-rag/","headline":"Bengali–English RAG with ChromaDB","name":"Asking a PDF in Bengali","description":"How a Bengali–English RAG system works: PDF extraction with OCR fallback, sentence-aware chunks, ChromaDB search, chat memory and evaluation.","author":{"@type":"Person","@id":"https://sifu-ewu.github.io/#person","name":"Sifat Ullah Sharkar","url":"https://sifu-ewu.github.io/"},"about":{"@type":"Thing","name":"Projects"},"keywords":"Python, FastAPI, ChromaDB, Sentence Transformers, PyMuPDF, Tesseract OCR, OpenAI API, Redis, Docker","dateModified":"2026-12-01","image":"https://sifu-ewu.github.io/og/projects-bengali-rag.png","isPartOf":{"@id":"https://sifu-ewu.github.io/#site"},"hasPart":[{"@type":"WebPageElement","name":"Step 1: Get the text out of the PDF","text":"PyMuPDF reads the text first because it handles Bengali script and complex layouts well. If that fails, PyPDF2 tries next, and scanned pages go through Tesseract OCR with Bengali and English language packs.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-1"},{"@type":"WebPageElement","name":"Step 2: Split on sentence boundaries","text":"Text is cut into 500-character chunks with a 50-character overlap, without breaking sentences. NLTK finds English sentence ends and BNLP finds Bengali ones.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-2"},{"@type":"WebPageElement","name":"Step 3: Embed and store","text":"Each chunk is embedded with paraphrase-multilingual-MiniLM-L12-v2, which puts Bengali and English text in the same vector space. ChromaDB stores the vectors on disk with an HNSW index.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-3"},{"@type":"WebPageElement","name":"Step 4: Ask in either language","text":"A question arrives through the FastAPI service. The pipeline keeps up to 10 chat turns in short-term memory and adds the last few to the prompt, so follow-up questions make sense.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-4"},{"@type":"WebPageElement","name":"Step 5: Find the closest passages","text":"The question is embedded with the same model, and ChromaDB returns the 5 most similar chunks by cosine similarity. A Bengali question can match an English passage, and the other way round.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-5"},{"@type":"WebPageElement","name":"Step 6: Answer from the passages","text":"The retrieved chunks and the question go to the LLM (an OpenAI model, set in config), which answers from that context. The answer comes back with the passages it used.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-6"},{"@type":"WebPageElement","name":"Step 7: Measure, secure and monitor","text":"An evaluation module scores each answer for groundedness and relevance. The production API adds JWT and API-key auth, rate limiting, Redis caching and Prometheus metrics, and it all runs in Docker behind nginx.","url":"https://sifu-ewu.github.io/projects/bengali-rag/#step-7"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sifu-ewu.github.io/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://sifu-ewu.github.io/#projects"},{"@type":"ListItem","position":3,"name":"Asking a PDF in Bengali","item":"https://sifu-ewu.github.io/projects/bengali-rag/"}]}]}</script>
+</head>
+<body class="lesson-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg><span>Sifat Ullah Sharkar</span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="/#tour">Tour</a>
+    <a href="/#more">Projects</a>
+    <a href="/#about">About</a>
+    <a href="mailto:ullahsifu@gmail.com">Contact</a>
+  </nav>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark theme"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="app">
+<aside class="course" aria-label="Tour contents">
+  <p class="course-h">The tour</p>
+  <div class="chapter">
+  <p class="chapter-t"><span class="num">01</span>Overview</p>
+  <ol><li><a href="/#built">Everything I've built</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">02</span>Created by Cocoon</p>
+  <ol><li><a href="/work/cocoon/catalogue-platform/">One request, five systems</a></li>
+<li><a href="/work/cocoon/mongodb-indexing/">Making slow queries fast</a></li>
+<li><a href="/work/cocoon/llm-tool-calling-rag/">Teaching the model to look things up</a></li>
+<li><a href="/work/cocoon/docker-ci-cd/">From git push to production</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">03</span>IELTS Bangladesh</p>
+  <ol><li><a href="/work/ielts-bangladesh/elearning-platform/">A whole school in one PHP app</a></li>
+<li><a href="/work/ielts-bangladesh/bkash-subscriptions/">Pay with bKash, unlock the course</a></li>
+<li><a href="/work/ielts-bangladesh/single-device-login/">One login, one device</a></li>
+<li><a href="/work/ielts-bangladesh/watch-progress/">Counting every 5 seconds watched</a></li>
+<li><a href="/work/ielts-bangladesh/cd-mock-test/">An exam that can't lose your essay</a></li>
+<li><a href="/work/ielts-bangladesh/mock-results/">From answers to a band score</a></li>
+<li><a href="/work/ielts-bangladesh/uptime/">Keeping live exams online</a></li></ol>
+</div>
+<div class="chapter">
+  <p class="chapter-t"><span class="num">04</span>Projects</p>
+  <ol><li><a href="/projects/prophit/">Catching a 10% market move</a></li>
+<li><a href="/projects/bengali-rag/" aria-current="page">Asking a PDF in Bengali</a></li>
+<li><a href="/projects/land-registry/">Land records nobody can quietly edit</a></li></ol>
+</div>
+</aside>
+<main id="main" class="lesson" data-stepper data-keys>
+  <section class="stage">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#tour">Tour</a></li><li><a href="/#projects">Projects</a></li></ol></nav>
+    <div class="stage-head">
+      <div>
+        <p class="kicker">Lesson 2 of 3 · Projects</p>
+        <h1>Asking a PDF in Bengali</h1>
+        <p class="lede">Ask a question in Bengali or English and get an answer from the PDF: here's every stage between the document and the answer.</p>
+      </div>
+      <ul class="chips"><li>7 steps</li><li>3 min</li><li>Personal project</li></ul>
+    </div>
+    <dl class="metrics"><div data-from="1"><dt>Chunks</dt><dd><span class="val">500 chars · 50 overlap</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="4"><dt>Retrieval</dt><dd><span class="val">top 5 · cosine</span><span class="pending" aria-hidden="true">—</span></dd></div>
+<div data-from="3"><dt>Languages</dt><dd><span class="val">Bengali + English</span><span class="pending" aria-hidden="true">—</span></dd></div></dl>
+    <figure class="scene"><svg class="flat vec" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Asking a PDF in Bengali"><rect x="24" y="20" width="190" height="290" rx="10" class="panel"/><rect class="txt" x="40" y="44" width="150" height="7" rx="3"/><rect class="txt" x="40" y="62" width="160" height="7" rx="3"/><rect class="txt" x="40" y="80" width="120" height="7" rx="3"/><rect class="txt" x="40" y="98" width="165" height="7" rx="3"/><rect class="txt" x="40" y="116" width="140" height="7" rx="3"/><rect class="txt" x="40" y="134" width="158" height="7" rx="3"/><rect class="txt" x="40" y="152" width="110" height="7" rx="3"/><rect class="txt" x="40" y="170" width="162" height="7" rx="3"/><rect class="txt" x="40" y="188" width="150" height="7" rx="3"/><rect class="txt" x="40" y="206" width="135" height="7" rx="3"/><rect class="txt" x="40" y="224" width="160" height="7" rx="3"/><rect class="txt" x="40" y="242" width="120" height="7" rx="3"/><rect class="txt" x="40" y="260" width="150" height="7" rx="3"/><rect class="txt" x="40" y="278" width="90" height="7" rx="3"/><g data-s="0"><rect class="beam" x="28" y="40" width="182" height="16" rx="4"/></g><g data-s="0"><g class="pill ok"><rect x="27.8" y="324" width="72.4" height="24" rx="12"/><text x="64" y="340" class="" text-anchor="middle">PyMuPDF</text></g><g class="pill"><rect x="107.4" y="324" width="65.2" height="24" rx="12"/><text x="140" y="340" class="" text-anchor="middle">PyPDF2</text></g><g class="pill"><rect x="52.2" y="356" width="115.6" height="24" rx="12"/><text x="110" y="372" class="" text-anchor="middle">OCR · ben+eng</text></g></g><g data-from="1"><path class="brk" style="stroke:#6d8cff" d="M222 40 h6 V122 h-6"/><path class="brk" style="stroke:#a77cf3" d="M228 112 h6 V194 h-6"/><path class="brk" style="stroke:#f08a3c" d="M222 184 h6 V266 h-6"/><path class="brk" style="stroke:#14a39a" d="M228 256 h6 V284 h-6"/></g><g data-s="1"><g class="pill"><rect x="29.8" y="324" width="180.4" height="24" rx="12"/><text x="120" y="340" class="" text-anchor="middle">500 chars · 50 overlap</text></g></g><rect x="300" y="20" width="240" height="290" rx="10" class="panel"/><text x="312" y="40" class="tiny dim" text-anchor="start">vector space · MiniLM</text>
+<g data-from="2"><circle class="dot" cx="340" cy="90" r="6" style="fill:#6d8cff;animation-delay:0.00s"/><circle class="dot" cx="370" cy="70" r="6" style="fill:#6d8cff;animation-delay:0.05s"/><circle class="dot" cx="360" cy="120" r="6" style="fill:#a77cf3;animation-delay:0.10s"/><circle class="dot" cx="410" cy="100" r="6" style="fill:#a77cf3;animation-delay:0.15s"/><circle class="dot" cx="450" cy="80" r="6" style="fill:#f08a3c;animation-delay:0.20s"/><circle class="dot" cx="490" cy="110" r="6" style="fill:#f08a3c;animation-delay:0.25s"/><circle class="dot" cx="500" cy="170" r="6" style="fill:#14a39a;animation-delay:0.30s"/><circle class="dot near" cx="470" cy="200" r="6" style="fill:#a77cf3;animation-delay:0.35s"/><circle class="dot near" cx="420" cy="180" r="6" style="fill:#6d8cff;animation-delay:0.40s"/><circle class="dot near" cx="440" cy="150" r="6" style="fill:#f08a3c;animation-delay:0.45s"/><circle class="dot" cx="390" cy="230" r="6" style="fill:#14a39a;animation-delay:0.50s"/><circle class="dot" cx="360" cy="270" r="6" style="fill:#a77cf3;animation-delay:0.55s"/><circle class="dot" cx="450" cy="260" r="6" style="fill:#6d8cff;animation-delay:0.60s"/><circle class="dot" cx="500" cy="250" r="6" style="fill:#f08a3c;animation-delay:0.65s"/><circle class="dot" cx="330" cy="190" r="6" style="fill:#14a39a;animation-delay:0.70s"/><circle class="dot" cx="410" cy="290" r="6" style="fill:#f08a3c;animation-delay:0.75s"/><circle class="dot near" cx="480" cy="140" r="6" style="fill:#a77cf3;animation-delay:0.80s"/><circle class="dot near" cx="428" cy="216" r="6" style="fill:#14a39a;animation-delay:0.85s"/></g>
+<g data-s="2"><g class="wire"><path d="M232 120 L294 120"/><polygon points="292,120 284.8,123.5 284.8,116.5"/></g><path class="lit" data-s="2" d="M232 120 L294 120"/></g>
+<g data-from="4"><circle class="reach" cx="440" cy="188" r="72.5"/><line class="nn" x1="440" y1="188" x2="420" y2="180"/><line class="nn" x1="440" y1="188" x2="428" y2="216"/><line class="nn" x1="440" y1="188" x2="470" y2="200"/><line class="nn" x1="440" y1="188" x2="440" y2="150"/><line class="nn" x1="440" y1="188" x2="480" y2="140"/></g>
+<g data-from="3"><polygon class="star" points="440,176 442.9,184 451.4,184.3 444.8,189.5 447.1,197.7 440,193 432.9,197.7 435.2,189.5 428.6,184.3 437.1,184"/></g><g data-s="4"><g class="pill"><rect x="358.6" y="282" width="122.8" height="24" rx="12"/><text x="420" y="298" class="" text-anchor="middle">top 5 · cosine</text></g></g><g data-from="3"><rect x="300" y="324" width="240" height="56" rx="14" class="bubble"/><text x="314" y="348" class="bn" text-anchor="start">অনুপমের ভাষায় সুপুরুষ কাকে</text><text x="314" y="368" class="bn" text-anchor="start">বলা হয়েছে?</text></g>
+<g data-s="3"><text x="24" y="330" class="tiny dim" text-anchor="start">chat memory</text><g class="pill"><rect x="25.4" y="340" width="65.2" height="24" rx="12"/><text x="58" y="356" class="" text-anchor="middle">turn 8</text></g><g class="pill"><rect x="99.4" y="340" width="65.2" height="24" rx="12"/><text x="132" y="356" class="" text-anchor="middle">turn 9</text></g><g class="pill"><rect x="169.8" y="340" width="72.4" height="24" rx="12"/><text x="206" y="356" class="" text-anchor="middle">turn 10</text></g></g><g data-from="5"><rect x="560" y="20" width="144" height="290" rx="10" class="panel"/><g transform="translate(573 35) scale(0.917)" fill="none" stroke="#a77cf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></g><text x="600" y="52" class="lbl sm" text-anchor="start">LLM</text><rect x="572" y="80" width="120" height="46" rx="12" class="bubble ans"/><text x="586" y="109" class="bn strong" text-anchor="start">শম্ভুনাথ</text><text x="574" y="148" class="tiny dim" text-anchor="start">from 5 passages</text></g>
+<g data-s="5"><g class="wire"><path d="M542 160 L554 160"/><polygon points="552,160 544.8,163.5 544.8,156.5"/></g><path class="lit" data-s="5" d="M542 160 L554 160"/></g>
+<g data-s="6"><rect x="560" y="320" width="144" height="66" rx="10" class="panel"/><text x="572" y="340" class="tiny" text-anchor="start">groundedness</text><rect class="meter" x="572" y="346" width="120" height="6" rx="3"/><text x="572" y="368" class="tiny" text-anchor="start">relevance</text><rect class="meter" x="572" y="374" width="104" height="6" rx="3"/></g></svg></figure>
+    <ol class="timeline"><li><a href="#step-1" data-goto="0"><span class="n">1</span><span class="t">Extract</span></a></li>
+<li><a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Chunk</span></a></li>
+<li><a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">Embed</span></a></li>
+<li><a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Ask</span></a></li>
+<li><a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">Retrieve</span></a></li>
+<li><a href="#step-6" data-goto="5"><span class="n">6</span><span class="t">Answer</span></a></li>
+<li><a href="#step-7" data-goto="6"><span class="n">7</span><span class="t">Evaluate</span></a></li></ol>
+  </section>
+  <aside class="panel" aria-label="Lesson steps">
+    <div class="panel-card">
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps"><li id="step-1" data-step data-short="Extract">
+        <p class="step-meta">Step 1 of 7<span class="tag edge">Edge case</span></p>
+        <h2>Get the text out of the PDF</h2>
+        <p>PyMuPDF reads the text first because it handles Bengali script and complex layouts well. If that fails, PyPDF2 tries next, and scanned pages go through Tesseract OCR with Bengali and English language packs.</p>
+      </li>
+<li id="step-2" data-step data-short="Chunk">
+        <p class="step-meta">Step 2 of 7<span class="tag">Ingest</span></p>
+        <h2>Split on sentence boundaries</h2>
+        <p>Text is cut into 500-character chunks with a 50-character overlap, without breaking sentences. NLTK finds English sentence ends and BNLP finds Bengali ones.</p>
+      </li>
+<li id="step-3" data-step data-short="Embed">
+        <p class="step-meta">Step 3 of 7<span class="tag">Ingest</span></p>
+        <h2>Embed and store</h2>
+        <p>Each chunk is embedded with paraphrase-multilingual-MiniLM-L12-v2, which puts Bengali and English text in the same vector space. ChromaDB stores the vectors on disk with an HNSW index.</p>
+      </li>
+<li id="step-4" data-step data-short="Ask">
+        <p class="step-meta">Step 4 of 7<span class="tag">Query</span></p>
+        <h2>Ask in either language</h2>
+        <p>A question arrives through the FastAPI service. The pipeline keeps up to 10 chat turns in short-term memory and adds the last few to the prompt, so follow-up questions make sense.</p>
+      </li>
+<li id="step-5" data-step data-short="Retrieve">
+        <p class="step-meta">Step 5 of 7<span class="tag">Query</span></p>
+        <h2>Find the closest passages</h2>
+        <p>The question is embedded with the same model, and ChromaDB returns the 5 most similar chunks by cosine similarity. A Bengali question can match an English passage, and the other way round.</p>
+      </li>
+<li id="step-6" data-step data-short="Answer">
+        <p class="step-meta">Step 6 of 7<span class="tag">Generate</span></p>
+        <h2>Answer from the passages</h2>
+        <p>The retrieved chunks and the question go to the LLM (an OpenAI model, set in config), which answers from that context. The answer comes back with the passages it used.</p>
+      </li>
+<li id="step-7" data-step data-short="Evaluate">
+        <p class="step-meta">Step 7 of 7<span class="tag">Quality</span></p>
+        <h2>Measure, secure and monitor</h2>
+        <p>An evaluation module scores each answer for groundedness and relevance. The production API adds JWT and API-key auth, rate limiting, Redis caching and Prometheus metrics, and it all runs in Docker behind nginx.</p>
+      </li></ol>
+      <div class="controls">
+        <button type="button" class="btn" data-prev><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button type="button" class="btn primary" data-next data-end-href="/projects/land-registry/" data-end-label="Next lesson: Land records nobody can quietly edit">Next</button>
+      </div>
+      <p class="hint">Tip: the ← and → keys work too.</p>
+    </div>
+    <div class="panel-card">
+      <h2 class="h-sm">Stack</h2>
+      <ul class="tags"><li>Python</li>
+<li>FastAPI</li>
+<li>ChromaDB</li>
+<li>Sentence Transformers</li>
+<li>PyMuPDF</li>
+<li>Tesseract OCR</li>
+<li>OpenAI API</li>
+<li>Redis</li>
+<li>Docker</li></ul>
+      <p class="ext"><a href="https://github.com/sifu-ewu/rag">Code on GitHub <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a></p>
+    </div>
+    <nav class="panel-card pager" aria-label="More lessons">
+      <a href="/projects/prophit/"><span class="kicker">Previous</span>Catching a 10% market move</a>
+      <a class="next" href="/projects/land-registry/"><span class="kicker">Next</span>Land records nobody can quietly edit</a>
+    </nav>
+    <div class="panel-card hire">
+      <p class="hire-kicker">Like how this was built?</p>
+      <h2>Let's talk backend and AI.</h2>
+      <div class="cta"><a class="btn primary small" href="mailto:ullahsifu@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>Email me</a><a class="btn ghost-light small" href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></div>
+    </div>
+  </aside>
+</main>
+</div>
+<footer class="footer">
+  <p>© 2026 · <a href="mailto:ullahsifu@gmail.com">ullahsifu@gmail.com</a> · <a href="https://github.com/sifu-ewu" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/sifu-ewu" rel="me">LinkedIn</a></p>
+  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+</footer>
+</body>
+</html>
