@@ -563,6 +563,8 @@ html:not(.js) .controls, html:not(.js) .hint, html:not(.js) .progress { display:
 @keyframes metricin { from { transform: scale(.97); } }
 
 /* ---------- Responsive ---------- */
+/* Tall screens show only the Dhaka scene (see hero.js), so there is nothing to switch. */
+@media (max-aspect-ratio: 4/5) { .scene-switch { display: none; } }
 .tag.edge { background: rgba(232, 89, 12, .12); color: #c2410c; }
 @media (max-width: 1180px) {
   .lesson { grid-template-columns: minmax(0, 1fr); }
@@ -581,9 +583,9 @@ html:not(.js) .controls, html:not(.js) .hint, html:not(.js) .progress { display:
   .lesson { padding: 10px; }
   .stage { padding: 12px; }
   .timeline .t { display: none; }
-  /* Phones: the hero fits one screen so the fold runs here too. The JSON is cut to the space that's left,
-     with a button to open the whole response. */
-  .hero-inner { padding: 70px 0 58px; }
+  /* Phones: no fold (hero.js), the hero scrolls away like any section, so the whole JSON response shows. */
+  .hero { min-height: 100svh; }
+  .hero-inner { padding: 76px 0 72px; }
   .hero-kicker { font-size: 12px; padding: 5px 10px; }
   .wordmark { font-size: clamp(2rem, 10.2vw, 2.6rem); margin: 10px 0 12px; }
   .hero-lead { font-size: 12.5px; line-height: 1.55; padding: 9px 12px; margin-bottom: 14px; }
@@ -591,16 +593,11 @@ html:not(.js) .controls, html:not(.js) .hint, html:not(.js) .progress { display:
   .cv-tabs button { flex: 1; justify-content: center; gap: 5px; padding: 9px 6px; font-size: 12px; }
   .cv-tabs .m { font-size: 9px; padding: 2px 4px; }
   .cv-panel { padding: 10px 12px 34px; }
-  /* Only as tall as the screen allows; when that cuts it, the rest scrolls inside and the bottom edge fades. */
-  .js .cv-out.json { max-height: max(60px, calc(100svh - 496px)); overflow-y: auto; scrollbar-width: none; }
-  .js .cv-out.json::-webkit-scrollbar { display: none; }
-  .cv-out.json.cut:not(.end) { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
   .ask-out { min-height: 3.2em; font-size: 12.5px; }
   .chip { font-size: 11.5px; padding: 4px 9px; }
   .cv-out li { grid-template-columns: 58px minmax(0, 1fr); gap: 2px 10px; font-size: 12.5px; }
   .cv-out .c-stat { grid-column: 2; text-align: left; white-space: normal; }
   .cv-tour { display: none; }
-  .scene-switch { left: 50%; translate: -50% 0; bottom: 12px; }
   .scroll-cue { display: none; }
   /* Lesson on phones: scene, then the current step, then the rest. */
   .lesson { display: flex; flex-direction: column; gap: 12px; }

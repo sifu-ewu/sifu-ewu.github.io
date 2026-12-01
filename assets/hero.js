@@ -188,7 +188,12 @@
   let current = "dhaka", last = 0;
   try { const saved = localStorage.getItem("heroScene"); if (SCENES[saved]) current = saved; } catch (e) {}
   const buttons = [...document.querySelectorAll("[data-scene]")];
-  const draw = (now) => targets.forEach((tg) => { if (tg.visible) { ctx = tg.ctx; SCENES[tg.fixed || current](now / 1000); } });
+  // On a tall screen (a phone held upright) the scene is cropped to its middle third, which leaves the desk and the
+  // server hall as bare wall; only Dhaka (stars over a skyline) reads at that crop, so it is the one shown there
+  // and the switcher is hidden (CSS). The visitor's pick comes back on a wide screen.
+  const tall = matchMedia("(max-aspect-ratio: 4/5)");
+  const draw = (now) => targets.forEach((tg) => { if (tg.visible) { ctx = tg.ctx; SCENES[tg.fixed || (tall.matches ? "dhaka" : current)](now / 1000); } });
+  tall.addEventListener?.("change", () => draw(last));
   const select = (id) => {
     current = id;
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scene === id)));
@@ -206,13 +211,16 @@
 
   // ---------- the fold: the hero shrinks into the name badge as you scroll ----------
   const hero = document.querySelector("[data-hero]"), brand = document.querySelector(".hero-badge"), root = document.documentElement;
+  // Not on phones: pinning a full-screen hero and clipping it while the browser's address bar slides in and out
+  // leaves torn strips of the scene on screen, so there the hero simply scrolls away like the rest of the page.
+  const phone = matchMedia("(max-width: 640px)");
   if (hero && brand && !reduced) {
     const inner = hero.querySelector(".hero-inner");
     const ease = (k) => k * k * (3 - 2 * k); // smoothstep: the hero shrinks as fast as the page rises
     const update = () => {
       // The fold pins the hero to the screen, so it is only used when everything in the hero fits on it
       // (on a short phone screen the hero simply scrolls like the rest of the page).
-      const fits = inner.offsetHeight + 40 <= innerHeight; // inner includes the padding that clears the scene buttons
+      const fits = !phone.matches && inner.offsetHeight + 40 <= innerHeight; // inner includes the padding that clears the scene buttons
       root.classList.toggle("fold", fits);
       if (!fits) { hero.style.clipPath = ""; root.classList.remove("folding"); root.classList.toggle("folded", scrollY > hero.offsetHeight - 60); return; } // past the hero: solid top bar
       const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.6))), e = ease(p);
@@ -228,6 +236,7 @@
     };
     addEventListener("scroll", update, { passive: true });
     addEventListener("resize", update);
+    phone.addEventListener?.("change", update);
     // Re-check when the hero changes size, e.g. when the web fonts arrive and the text gets taller.
     if ("ResizeObserver" in window) new ResizeObserver(update).observe(inner);
     document.fonts?.ready.then(update);
