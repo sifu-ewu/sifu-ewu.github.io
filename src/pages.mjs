@@ -147,11 +147,13 @@ export function homePage() {
 
   return layout({
     path: "/",
-    title: `${PERSON.name} · Backend & AI Engineer (Node.js, LLMs)`,
-    description: `${PERSON.name}, backend & AI engineer at ${PERSON.employer}: Node.js and Express APIs and LLM features (tool calling, AI agents, RAG).`,
+    // The name is already the site name and on the image, so the text says what's here instead of repeating it.
+    title: `${PERSON.name} · ${PERSON.jobTitle}`,
+    description: `I build backend APIs and the LLM features that run on them. ${LESSONS.length} short, interactive lessons on my real work: Node.js APIs, MongoDB, RAG and AI agents.`,
     image: ogPath("home"),
-    imageAlt: `${PERSON.name}, Backend & AI Engineer`,
+    imageAlt: `${PERSON.name}, ${PERSON.jobTitle}: ${PERSON.shareStack}`,
     ogType: "profile",
+    ogExtra: [["profile:first_name", PERSON.name.split(" ").slice(0, -1).join(" ")], ["profile:last_name", PERSON.name.split(" ").at(-1)]],
     jsonld: [
       { "@type": "ProfilePage", "@id": `${SITE.url}/#page`, url: `${SITE.url}/`, name: `${PERSON.name} · Backend & AI Engineer`, mainEntity: { "@id": personRef["@id"] }, dateModified: BUILD_DATE,
         hasPart: LESSONS.map((l) => ({ "@type": "TechArticle", "@id": `${abs(l.slug)}#article`, headline: l.seoTitle, url: abs(l.slug) })) },

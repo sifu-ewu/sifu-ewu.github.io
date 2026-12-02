@@ -38,7 +38,7 @@ export const logo = (size = 26) => `<svg class="logo" width="${size}" height="${
 
 const FAVICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><polygon points="13,2 24,8 13,14 2,8" fill="#0e8f86"/><polygon points="2,8 13,14 13,25 2,19" fill="#0e8f86" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="#0e8f86" opacity=".8"/></svg>')}`;
 
-export function layout({ path, title, description, image, imageAlt, ogType = "website", jsonld, bodyClass = "", body, scripts = [], robots = "index, follow, max-image-preview:large", canonical = true }) {
+export function layout({ path, title, shareTitle = title, description, image, imageAlt, ogType = "website", ogExtra = [], jsonld, bodyClass = "", body, scripts = [], robots = "index, follow, max-image-preview:large", canonical = true }) {
   const url = abs(path);
   return `<!doctype html>
 <html lang="en">
@@ -55,16 +55,21 @@ ${canonical ? `<link rel="canonical" href="${url}">` : ""}
 <link rel="me" href="${LINKS.linkedin}">
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
-<meta property="og:title" content="${esc(title)}">
+<meta property="og:title" content="${esc(shareTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${abs(image)}">
+<meta property="og:image:secure_url" content="${abs(image)}">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
+${ogExtra.map(([k, v]) => `<meta property="${k}" content="${esc(v)}">\n`).join("")}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(shareTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${abs(image)}">
+<meta name="twitter:image:alt" content="${esc(imageAlt)}">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="${FAVICON}">

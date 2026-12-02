@@ -17,6 +17,7 @@ const BROWSERS = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome",
+  "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
 ].filter(Boolean);
 const browser = BROWSERS.find((b) => existsSync(b));
 if (!browser) throw new Error("No Chrome or Edge found. Set CHROME to its path.");
@@ -40,15 +41,25 @@ const lessonCard = (l) => page(`
 `<div class="og"><div class="og-text"><p class="kicker" style="font-size:15px">${esc(chapterOf(l).title)} · ${l.steps.length} steps</p><h1>${esc(l.title)}</h1><p class="sub">${esc(l.stack.slice(0, 4).join(" · "))}</p>
 <p class="og-foot">${logo(30)}${esc(PERSON.name)}</p></div><div class="og-scene"><figure class="scene">${renderScene(l, { step: lastStep(l) })}</figure></div></div>`);
 
-// Home card: the Dhaka pixel scene from the hero, with the name on top.
+// Home card: the Dhaka pixel scene from the hero, with the name on top. WhatsApp, Telegram and Slack often show only
+// a square thumbnail cut from the middle (x 285–915), so everything that matters sits in that square: the name on
+// two lines, the role above it and the stack below it.
 const heroJs = pathToFileURL(join(root, "assets/hero.js")).href;
+const [first, ...rest] = PERSON.name.split(" "), nameLines = [first, rest.join(" ")];
+if (rest.length > 1) nameLines.splice(0, 2, `${first} ${rest[0]}`, rest.slice(1).join(" ")); // "Sifat Ullah" / "Sharkar"
 const homeCard = () => page(`
-.hero{min-height:630px;height:630px}.hero-inner{padding:0}.wordmark{font-size:84px;white-space:nowrap}.hero-lead{margin-bottom:0}`,
+.hero{min-height:630px;height:630px}.hero-inner{padding:0}
+.hero-kicker{font-size:19px;padding:7px 14px}
+.wordmark{font-size:98px;line-height:.92;margin:20px 0 26px;letter-spacing:-.05em}
+.hero-lead{margin:0;font-size:21px;padding:10px 18px}`,
 `<section class="hero" data-hero><canvas class="hero-art" width="320" height="180"></canvas><div class="hero-inner">
-<p class="hero-kicker">${esc(PERSON.jobTitle)}</p><h1 class="wordmark">${esc(PERSON.name)}</h1><p class="hero-lead">${esc(PERSON.lead)}</p></div></section>
+<p class="hero-kicker">${esc(PERSON.jobTitle)}</p><h1 class="wordmark">${nameLines.map(esc).join("<br>")}</h1><p class="hero-lead">${esc(PERSON.shareStack)}</p></div></section>
 <script>try{localStorage.setItem("heroScene","dhaka")}catch(e){}</script><script src="${heroJs}"></script>`);
 
-const jobs = [{ name: "home", html: homeCard() }, ...LESSONS.map((l) => ({ name: ogName(l), html: lessonCard(l) }))];
+// node tools/og.mjs home   renders only the cards whose names start with the given words.
+const only = process.argv.slice(2);
+const jobs = [{ name: "home", html: homeCard() }, ...LESSONS.map((l) => ({ name: ogName(l), html: lessonCard(l) }))]
+  .filter((j) => !only.length || only.some((o) => j.name.startsWith(o)));
 
 const tmp = join(root, "og", ".tmp");
 mkdirSync(tmp, { recursive: true });
