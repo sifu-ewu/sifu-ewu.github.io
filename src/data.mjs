@@ -10,7 +10,8 @@ export { TONES };
 export const SITE = {
   url: "https://sifu.com.bd",
   name: "Sifat Ullah Sharkar",
-  verification: "BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130", // Google Search Console: must stay on the home page
+  // Google Search Console tokens: must stay on the home page. The first verified sifu-ewu.github.io, the second sifu.com.bd.
+  verification: ["BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130", "Q0swl8SjQqCYdNRBcPycXZhkg-wrtXfmkcxG7SeADwg"],
 };
 
 export const LINKS = {

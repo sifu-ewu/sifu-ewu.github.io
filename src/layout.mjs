@@ -49,7 +49,7 @@ export function layout({ path, title, shareTitle = title, description, image, im
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="${esc(PERSON.name)}">
 <meta name="robots" content="${robots}">
-<meta name="google-site-verification" content="${SITE.verification}">
+${SITE.verification.map((v) => `<meta name="google-site-verification" content="${v}">`).join("\n")}
 ${canonical ? `<link rel="canonical" href="${url}">` : ""}
 <link rel="me" href="${LINKS.github}">
 <link rel="me" href="${LINKS.linkedin}">
