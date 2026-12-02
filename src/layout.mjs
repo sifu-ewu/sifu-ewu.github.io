@@ -106,11 +106,12 @@ ${["/assets/site.js", ...scripts].map((src) => `<script src="${asset(src)}" defe
 </header>
 ${body}
 <footer class="footer">
+  <canvas class="footer-sky" aria-hidden="true"></canvas>
   <div class="footer-bottom">
     <p>© ${new Date().getFullYear()} ${esc(PERSON.name)} (${esc(PERSON.nickname)})</p>
     <p>Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a> · <a href="#">Back to top ↑</a></p>
   </div>
-  <div class="footer-mark" data-word="${esc(PERSON.nickname.toLowerCase())}" aria-hidden="true"><span>${esc(PERSON.nickname.toLowerCase())}</span><canvas></canvas></div>
+  <div class="footer-mark" data-word="${esc(PERSON.nickname.toLowerCase())}" aria-hidden="true"><span>${esc(PERSON.nickname.toLowerCase())}</span></div>
 </footer>
 </body>
 </html>

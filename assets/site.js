@@ -14,7 +14,7 @@
   });
 
   document.querySelectorAll("[data-stepper]").forEach(stepper);
-  document.querySelectorAll(".footer-mark").forEach(halftone);
+  document.querySelectorAll(".footer-mark").forEach(footerSky);
 
   // Arriving with a #section link (e.g. "Back to the tour"): glide down to it instead of landing there.
   const target = !/^#step-/.test(location.hash) && location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -25,58 +25,136 @@
   document.querySelectorAll("[data-reveal]").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
   document.documentElement.classList.add("reveal-ready"); // hiding before reveal starts only now, so a failed script never hides content
 
-  // The footer wordmark, printed as halftone dots: each dot is sized by how much of the letter covers its cell,
-  // so the type keeps its edges. Dots spring away from the pointer and warm from the rest colour (CSS color)
-  // toward the warm one (CSS border-top-color) while displaced; a click or tap sends a ring through the word.
-  // Colours come from the theme, so the dots follow the light/dark switch. Without this script the plain word shows.
-  function halftone(box) {
-    const canvas = box.querySelector("canvas"), ctx = canvas.getContext("2d");
+  // The footer sky: a pixel night sky (halftone haze, grid-snapped stars, cross-shaped sparkles) with the
+  // nickname printed in halftone dots along the bottom edge. Each word dot is sized by how much of the letter
+  // covers its cell, so the type keeps its edges. Word dots spring away from the pointer and warm while
+  // displaced; a click drops a new sparkle and sends a ring through the word. Colours come from the theme on
+  // .footer-mark (color = dots at rest, border-top-color = warm, outline-color = stars), so the sky follows the
+  // light/dark switch. Without this script the footer is plain and the word shows as text.
+  function footerSky(mark) {
+    const foot = mark.closest("footer"), canvas = foot.querySelector(".footer-sky"), ctx = canvas && canvas.getContext("2d");
     if (!ctx) return;
-    const word = box.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420;
-    let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), rest, warm;
-    let px = -1e5, py = -1e5, ring = { x: 0, y: 0, t: -1 }, raf = 0, seen = true;
+    const word = mark.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420, PX = 2, MAX_USER_SPARKS = 8;
+    let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), rest, warm, star;
+    let px = -1e5, py = -1e5, ring = { x: 0, y: 0, t: -1 }, raf = 0, seen = true, sky = null, sparks = [];
     // Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1).
     const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : +v));
-    const colours = () => { const cs = getComputedStyle(box); rest = rgb(cs.color); warm = rgb(cs.borderTopColor); };
+    const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
+    const colours = () => { const cs = getComputedStyle(mark); rest = rgb(cs.color); warm = rgb(cs.borderTopColor); star = rgb(cs.outlineColor); };
+    // Seeded randomness, so the same sky hangs on every visit and every resize.
+    const prng = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const noise = (x, y) => {
+      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+      const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    };
+    const fbm = (x, y) => noise(x, y) * 0.5 + noise(x * 2.1 + 5, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 9) * 0.2;
 
     function layout() {
-      const width = Math.round(box.getBoundingClientRect().width);
+      const width = Math.round(foot.getBoundingClientRect().width);
       if (!width) return;
-      const font = getComputedStyle(box).fontFamily, m = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const font = getComputedStyle(mark).fontFamily, m = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       m.font = `700 100px ${font}`;
       // A signature, not a billboard: about 60% of the width on wide screens (capped), nearly full width on phones.
       const size = Math.min(MAX_SIZE, (100 * width * (width < 640 ? 0.9 : 0.6)) / m.measureText(word).width);
       m.font = `700 ${size}px ${font}`;
       const t = m.measureText(word), cap = t.actualBoundingBoxAscent || size * 0.72;
-      w = width; h = Math.round(cap * (1 - CROP) + size * 0.06);
-      box.style.height = `${h}px`;
+      const wordH = Math.round(cap * (1 - CROP) + size * 0.24); // a strip of open sky above the letters
+      mark.style.height = `${wordH}px`;
+      const top = mark.offsetTop;
+      w = width; h = Math.round(foot.getBoundingClientRect().height);
       dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      m.canvas.width = w; m.canvas.height = h; // resizing clears the context state, so set the font again
+      m.canvas.width = w; m.canvas.height = wordH; // resizing clears the context state, so set the font again
       m.font = `700 ${size}px ${font}`;
-      m.fillText(word, (w - t.width) / 2, h + cap * CROP);
-      const alpha = m.getImageData(0, 0, w, h).data, list = [];
+      m.fillText(word, (w - t.width) / 2, wordH + cap * CROP);
+      const alpha = m.getImageData(0, 0, w, wordH).data, list = [];
       gap = w < 640 ? 6 : 9;
-      for (let y0 = 0; y0 < h; y0 += gap) for (let x0 = 0; x0 < w; x0 += gap) {
+      for (let y0 = 0; y0 < wordH; y0 += gap) for (let x0 = 0; x0 < w; x0 += gap) {
         let sum = 0; // coverage: average alpha over a 3x3 sample of the cell
         for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 3; sx++) {
-          const x = Math.min(w - 1, Math.floor(x0 + ((sx + 0.5) * gap) / 3)), y = Math.min(h - 1, Math.floor(y0 + ((sy + 0.5) * gap) / 3));
+          const x = Math.min(w - 1, Math.floor(x0 + ((sx + 0.5) * gap) / 3)), y = Math.min(wordH - 1, Math.floor(y0 + ((sy + 0.5) * gap) / 3));
           sum += alpha[(y * w + x) * 4 + 3];
         }
         const cov = sum / (9 * 255);
         if (cov < 0.06) continue;
-        const hx = x0 + gap / 2, hy = y0 + gap / 2;
+        const hx = x0 + gap / 2, hy = top + y0 + gap / 2;
         list.push(hx, hy, 0, 0, hx, hy, Math.sqrt(cov) * gap * 0.5); // area-true radius keeps the tone even
       }
       dots = new Float32Array(list); n = list.length / 7;
-      box.classList.add("dotted");
+      // A few seeded sparkles (the first is the big one), plus any the visitor has clicked into the sky.
+      const r = prng(7), count = Math.round(Math.min(7, Math.max(3, w / 240)));
+      const seeded = Array.from({ length: count }, (_, i) => ({
+        // Below the copyright row, so no spike crosses the text.
+        x: (0.05 + 0.9 * r()) * w, y: top + 12 + 0.55 * r() * (h - top), reach: i === 0 ? 54 : 14 + r() * 24,
+        core: i === 0 ? 4 : 2, tint: i % 3 === 1 ? 1 : 0, phase: r() * 6.28, born: -1,
+      }));
+      sparks = [...seeded, ...sparks.filter((s) => s.user)];
+      paintSky();
+      mark.classList.add("dotted");
       wake();
+    }
+
+    // The still part of the sky, drawn once per layout or theme change and copied into every frame.
+    function paintSky() {
+      if (!w) return;
+      sky = sky || document.createElement("canvas");
+      sky.width = canvas.width; sky.height = canvas.height;
+      const g = sky.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Haze: a wavy band of gas printed as small halftone dots, thinning toward the text row at the top.
+      const HG = 6;
+      g.fillStyle = css(rest, 0.2);
+      for (let y = HG / 2; y < h; y += HG) for (let x = HG / 2; x < w; x += HG) {
+        const band = Math.exp(-((y / h - 0.45 - 0.22 * Math.sin((x / w) * 3.1)) ** 2) / 0.06);
+        const d = (fbm(x / 150, y / 150) * (0.5 + 0.7 * band) - 0.42) * Math.min(1, y / 80);
+        if (d <= 0) continue;
+        const rad = Math.min(1, d / 0.3) * HG * 0.42;
+        if (rad < 0.45) continue;
+        g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
+      }
+      // Stars: square pixels on a 2px grid, some doubled, a few in the accent colour.
+      const r = prng(11), count = Math.round((w * h) / 1500);
+      for (let i = 0; i < count; i++) {
+        const x = Math.floor((r() * w) / PX) * PX, y = Math.floor((r() * h) / PX) * PX, big = r() < 0.12;
+        g.fillStyle = css(r() < 0.18 ? rest : star, 0.3 + r() * 0.6);
+        g.fillRect(x, y, big ? PX * 2 : PX, big ? PX * 2 : PX);
+      }
+    }
+
+    // A cross-shaped sparkle: needle spikes one CSS pixel wide, a soft glow, and a core snapped to the pixel grid.
+    function sparkle(s, now) {
+      const grow = s.born < 0 ? 1 : Math.min(1, (now - s.born) / 500);
+      const tw = reduced ? 1 : 0.82 + 0.18 * Math.sin(now / 420 + s.phase);
+      const reach = s.reach * grow * tw, core = Math.max(PX, Math.round((s.core * grow) / PX) * PX), c = s.tint ? star : rest;
+      const x = Math.round(s.x), y = Math.round(s.y);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const gr = ctx.createLinearGradient(x, y, x + dx * reach, y + dy * reach);
+        gr.addColorStop(0, css(c, 0.9)); gr.addColorStop(1, css(c, 0));
+        ctx.fillStyle = gr;
+        if (dx) ctx.fillRect(dx > 0 ? x : x - reach, y, reach, 1); else ctx.fillRect(x, dy > 0 ? y : y - reach, 1, reach);
+      }
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, core * 3);
+      glow.addColorStop(0, css(c, 0.35)); glow.addColorStop(1, css(c, 0));
+      ctx.fillStyle = glow; ctx.fillRect(x - core * 3, y - core * 3, core * 6, core * 6);
+      ctx.fillStyle = css(c);
+      ctx.fillRect(x - core / 2 + 0.5, y - core / 2 + 0.5, core, core);
     }
 
     function frame(now) {
       raf = 0;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (sky) ctx.drawImage(sky, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
+      for (const s of sparks) sparkle(s, now);
+      const growing = sparks.some((s) => s.born >= 0 && now - s.born < 600);
       const age = ring.t < 0 ? Infinity : now - ring.t, ringR = age * 0.9, push = reduced ? 0 : 70;
       let moving = false;
       for (let i = 0; i < n * 7; i += 7) {
@@ -99,7 +177,8 @@
         ctx.fillStyle = `rgb(${rest.map((c, j) => Math.round(c + (warm[j] - c) * k))})`;
         ctx.beginPath(); ctx.arc(x, y, dots[i + 6], 0, 6.2832); ctx.fill();
       }
-      if (seen && (moving || age < RING_MS || px > -1e4)) raf = requestAnimationFrame(frame); // sleep once every dot is home
+      // Keep going while anything moves or the pointer is over the footer (sparkles twinkle); sleep otherwise.
+      if (seen && (moving || growing || age < RING_MS || px > -1e4)) raf = requestAnimationFrame(frame);
     }
     function wake() { if (!raf && seen) raf = requestAnimationFrame(frame); }
 
@@ -107,16 +186,24 @@
     layout();
     if (document.fonts) document.fonts.ready.then(layout); // re-set the word once Geist has loaded
     let lastW = w;
-    new ResizeObserver(() => { const nw = Math.round(box.getBoundingClientRect().width); if (nw !== lastW) { lastW = nw; layout(); } }).observe(box);
-    new IntersectionObserver((es) => { seen = es[0].isIntersecting; wake(); }).observe(box);
-    const recolour = () => { colours(); wake(); };
+    new ResizeObserver(() => { const nw = Math.round(foot.getBoundingClientRect().width); if (nw !== lastW) { lastW = nw; layout(); } }).observe(foot);
+    new IntersectionObserver((es) => { seen = es[0].isIntersecting; wake(); }).observe(foot);
+    const recolour = () => { colours(); paintSky(); wake(); };
     new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", recolour);
     if (reduced) return;
     const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-    box.addEventListener("pointermove", (e) => { [px, py] = local(e); wake(); });
-    box.addEventListener("pointerleave", () => { px = py = -1e5; wake(); });
-    box.addEventListener("pointerdown", (e) => { const [x, y] = local(e); ring = { x, y, t: performance.now() }; wake(); });
+    foot.addEventListener("pointermove", (e) => { [px, py] = local(e); wake(); });
+    foot.addEventListener("pointerleave", () => { px = py = -1e5; wake(); });
+    foot.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a,button")) return; // links keep their clicks
+      const [x, y] = local(e), now = performance.now();
+      ring = { x, y, t: now };
+      sparks.push({ x, y, reach: 18 + Math.random() * 30, core: Math.random() < 0.3 ? 4 : 2, tint: Math.random() < 0.35 ? 1 : 0, phase: Math.random() * 6.28, born: now, user: true });
+      const users = sparks.filter((s) => s.user);
+      if (users.length > MAX_USER_SPARKS) sparks.splice(sparks.indexOf(users[0]), 1); // the seeded sky stays; the oldest click goes
+      wake();
+    });
   }
 
   function stepper(root) {
