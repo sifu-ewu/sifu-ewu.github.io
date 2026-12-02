@@ -71,12 +71,12 @@
   }
 
   // The home page's background: the footer's night sky, fixed behind everything below the hero. Fainter haze and
-  // fewer stars than the footer, and the sparkles keep to the side margins so nothing bright sits behind text.
+  // fewer stars than the footer, all kept to the side margins so nothing sits behind text.
   // Only the sparkles move (a slow twinkle); the rest is painted once per size or theme change.
   function pageSky(canvas) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const sky = document.createElement("canvas"), root = document.documentElement;
+    const sky = document.createElement("canvas"), root = document.documentElement, CONTENT = 1180;
     let w = 0, h = 0, dpr = 1, cols = skyColours(canvas), sparks = [];
     function frame(now) {
       if (!w) return;
@@ -94,7 +94,14 @@
       const g = sky.getContext("2d");
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       paintNightSky(g, w, h, cols, { hazeAlpha: 0.14, starEvery: 2200, band: 0.5, wave: 0.3 });
-      const r = prng(3), gutter = Math.max(40, (w - 1180) / 2), count = Math.round(Math.min(6, Math.max(2, w / 300)));
+      // Keep the sky to the margins: behind the content column (.wrap, 1180px) it fades to a faint trace, so
+      // no star or haze dot sits under the text.
+      const side = Math.max(0, (w - CONTENT) / 2) / w, a = (k) => `rgba(0,0,0,${k})`, mask = g.createLinearGradient(0, 0, w, 0);
+      [[0, 1], [Math.max(0, side - 0.06), 1], [side + 0.02, 0.1], [1 - side - 0.02, 0.1], [Math.min(1, 1 - side + 0.06), 1], [1, 1]].forEach(([at, k]) => mask.addColorStop(at, a(k)));
+      g.globalCompositeOperation = "destination-in";
+      g.fillStyle = mask; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = "source-over";
+      const gutter = (w - CONTENT) / 2, r = prng(3), count = gutter < 80 ? 0 : Math.round(Math.min(6, Math.max(2, w / 300))); // no room, no sparkles
       sparks = Array.from({ length: count }, (_, i) => ({
         x: i % 2 ? w - r() * gutter : r() * gutter, y: (0.1 + 0.8 * r()) * h, reach: i === 0 ? 44 : 12 + r() * 20,
         core: i === 0 ? 4 : 2, tint: i % 3 === 1 ? 1 : 0, phase: r() * 6.28, born: -1,
