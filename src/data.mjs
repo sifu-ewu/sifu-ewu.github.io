@@ -27,7 +27,8 @@ export const PERSON = {
   jobTitle: "Backend & AI Engineer",
   employer: "Created by Cocoon",
   lead: "I build backend APIs and the LLM features that run on them, with Node.js, Python, PostgreSQL, MySQL and MongoDB.",
-  shareStack: "Node.js · Python · LLM features", // the line under the name on the share image
+  // The line under the name on the share image: what I build, not which tools (those change; the image shouldn't).
+  shareStack: "Scalable APIs · AI-powered products",
   description: "Backend & AI engineer building Node.js, Express and TypeScript APIs and LLM features: tool calling, AI agents and retrieval-augmented generation (RAG).",
   avatar: "https://avatars.githubusercontent.com/u/59747535?v=4",
   knowsAbout: ["Node.js", "Express.js", "TypeScript", "JavaScript", "MongoDB", "PostgreSQL", "GraphQL", "REST APIs", "WebSocket", "React", "Next.js", "LLM integration", "AI agents", "Tool calling", "Model Context Protocol", "Retrieval-augmented generation", "Docker", "GitHub Actions", "AWS", "Azure", "Python", "YOLO", "Solidity"],
