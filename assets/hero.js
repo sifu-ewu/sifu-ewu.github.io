@@ -1,6 +1,6 @@
-// Home page: three pixel-art hero scenes (320×180, scaled up crisply), the dithered aurora behind the rest of the
-// page (WebGL), the résumé terminal's tabs, and the fold: as you scroll, the hero shrinks into the name badge in
-// the top bar and the page appears beneath. The canvases are decoration only; every word is in the HTML.
+// Home hero: three pixel-art scenes (320×180, scaled up crisply), the résumé terminal's tabs, and the
+// fold: as you scroll, the hero shrinks into the name badge in the top bar and the page appears beneath.
+// The canvas is decoration only; every word of the hero is in the HTML.
 (() => {
   // Every pixel canvas on the page: the hero (scene picked by the visitor) and the closing band (data-scene-fixed).
   const targets = [...document.querySelectorAll(".hero-art, .closing-art, .room-art")].map((c) => ({ c, ctx: c.getContext("2d"), fixed: c.dataset.sceneFixed, visible: true }));
@@ -41,44 +41,6 @@
   const stars = (seed, n, maxY) => { const r = rng(seed); return Array.from({ length: n }, () => [r() * W, r() * maxY, r() * 6.28, r() < 0.15]); };
   const drawStars = (list, t) => list.forEach(([x, y, p, big]) => { const s = Math.sin(t * 1.3 + p); if (s > -0.4) px(x, y, 1, 1, s > 0.6 ? "#ffffff" : "#c9d5ff"); if (big && s > 0.3) { px(x - 1, y, 3, 1, "#e6ecff"); px(x, y - 1, 1, 3, "#e6ecff"); } });
   const moon = (cx, cy, r) => { disc2(cx, cy, r + 4, "#9fb3ff", 0.22); disc(cx, cy, r, "#f4f6ff"); disc(cx - 5, cy - 4, 3, "#d6defa"); disc(cx + 5, cy + 5, 2, "#d6defa"); disc(cx + 3, cy - 7, 2, "#e1e7fc"); disc2(cx + 3, cy + 1, r - 2, "#dfe5fb", 0.3); };
-
-  // ---------- WebGL: a full-canvas fragment shader ----------
-  // Shared GLSL: r = canvas size in pixels, t = seconds, c = a colour from the page; value noise, fbm, and an
-  // ordered 4×4 dither threshold (the same Bayer pattern as BAYER above).
-  const GLSL = `precision mediump float;uniform vec2 r;uniform float t;uniform vec4 c;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.;a*=.5;}return v;}
-float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
-float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
-`;
-  // Returns draw(t, colour) for the canvas, or null without WebGL (the page then keeps its plain background).
-  function shader(canvas, main) {
-    const gl = canvas.getContext("webgl", { antialias: false });
-    if (!gl) return null;
-    const p = gl.createProgram();
-    [[gl.VERTEX_SHADER, "attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}"], [gl.FRAGMENT_SHADER, GLSL + main]].forEach(([type, src]) => {
-      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
-    });
-    gl.bindAttribLocation(p, 0, "v"); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-    gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // one triangle covers the canvas
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const [uR, uT, uC] = ["r", "t", "c"].map((u) => gl.getUniformLocation(p, u));
-    return (t, colour = [0, 0, 0, 0]) => {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform4fv(uC, colour);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-  }
-
-  // The aurora: two layers of noise, the second warped by the first, lit where it runs high. Each pixel is on
-  // or off by the dither, in colour c (premultiplied), so the page shows through everywhere else.
-  const AURORA = `void main(){vec2 uv=gl_FragCoord.xy/r;vec2 q=vec2(uv.x*r.x/r.y,uv.y)*1.6;
-float w=fbm(q+vec2(t*.04,-t*.02));float v=fbm(q*1.3+w*1.6+vec2(-t*.03,t*.015));
-gl_FragColor=c*step(bayer(gl_FragCoord.xy)+.03,smoothstep(.5,.85,v)*.55);}`;
 
   // ---------- scenes ----------
   const SCENES = {
@@ -230,16 +192,7 @@ gl_FragColor=c*step(bayer(gl_FragCoord.xy)+.03,smoothstep(.5,.85,v)*.55);}`;
   // server hall as bare wall; only Dhaka (stars over a skyline) reads at that crop, so it is the one shown there
   // and the switcher is hidden (CSS). The visitor's pick comes back on a wide screen.
   const tall = matchMedia("(max-aspect-ratio: 4/5)");
-  // The aurora behind the page, in 3px pixels. Skipped while the full-screen hero still covers it.
-  const sky = document.querySelector(".page-sky"), drawSky = sky && shader(sky, AURORA);
-  const skyFrame = (t) => {
-    if (!drawSky || (document.documentElement.classList.contains("fold") && scrollY < 2)) return;
-    const w = Math.ceil(sky.clientWidth / 3), h = Math.ceil(sky.clientHeight / 3);
-    if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
-    const [r, g, b, a] = window.cssColour(getComputedStyle(sky).color); // follows the theme switch
-    drawSky(t, [(r / 255) * a, (g / 255) * a, (b / 255) * a, a]);
-  };
-  const draw = (now) => { targets.forEach((tg) => { if (tg.visible) { ctx = tg.ctx; SCENES[tg.fixed || (tall.matches ? "dhaka" : current)](now / 1000); } }); skyFrame(now / 1000); };
+  const draw = (now) => targets.forEach((tg) => { if (tg.visible) { ctx = tg.ctx; SCENES[tg.fixed || (tall.matches ? "dhaka" : current)](now / 1000); } });
   tall.addEventListener?.("change", () => draw(last));
   const select = (id) => {
     current = id;
@@ -254,12 +207,6 @@ gl_FragColor=c*step(bayer(gl_FragCoord.xy)+.03,smoothstep(.5,.85,v)*.55);}`;
     const loop = (now) => { requestAnimationFrame(loop); if (now - last >= 80) { last = now; draw(now); } };
     requestAnimationFrame(loop);
     targets.forEach((tg) => new IntersectionObserver(([e]) => { tg.visible = e.isIntersecting; }).observe(tg.c));
-  } else {
-    // No animation: the still frame is redrawn when the window, the theme or the scroll (past the hero) changes it.
-    const still = () => draw(last);
-    ["resize", "scroll"].forEach((ev) => addEventListener(ev, still, { passive: true }));
-    new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", still);
   }
 
   // ---------- the fold: the hero shrinks into the name badge as you scroll ----------

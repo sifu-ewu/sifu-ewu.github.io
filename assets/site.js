@@ -5,9 +5,113 @@
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1). Both become [r, g, b, alpha]
-  // with r, g, b in 0–255. hero.js uses it too, for the home page's shaders.
+  // with r, g, b in 0–255.
   const cssColour = (c) => { const v = c.match(/[\d.]+/g).map(Number), k = c.startsWith("color(") ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v[3] ?? 1]; };
-  window.cssColour = cssColour;
+
+  // ---------- the pixel night sky: the footer's, and the home page's background ----------
+  const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
+  const SKY_PX = 2; // stars and sparkle cores sit on a 2px grid
+  // Seeded randomness, so the same sky hangs on every visit and every resize.
+  const prng = (seed) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const noise = (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbm = (x, y) => noise(x, y) * 0.5 + noise(x * 2.1 + 5, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 9) * 0.2;
+  // Sky colours from an element: color = haze and sparkles, outline-color = stars (set in CSS from the theme).
+  const skyColours = (el) => { const cs = getComputedStyle(el); return { haze: cssColour(cs.color).slice(0, 3), star: cssColour(cs.outlineColor).slice(0, 3) }; };
+
+  // The still part of a sky, in CSS pixels on context g: a wavy band of gas (centred at `band` of the height,
+  // swinging by `wave`) printed as small halftone dots, then stars as square pixels, some doubled, a few in the
+  // haze colour. `fade` thins the haze within that many pixels of the top.
+  function paintNightSky(g, w, h, { haze, star }, { hazeAlpha = 0.2, starEvery = 1500, band = 0.45, wave = 0.22, fade = 0 } = {}) {
+    const HG = 6;
+    g.fillStyle = css(haze, hazeAlpha);
+    for (let y = HG / 2; y < h; y += HG) for (let x = HG / 2; x < w; x += HG) {
+      const b = Math.exp(-((y / h - band - wave * Math.sin((x / w) * 3.1)) ** 2) / 0.06);
+      const d = (fbm(x / 150, y / 150) * (0.5 + 0.7 * b) - 0.42) * (fade ? Math.min(1, y / fade) : 1);
+      if (d <= 0) continue;
+      const rad = Math.min(1, d / 0.3) * HG * 0.42;
+      if (rad < 0.45) continue;
+      g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
+    }
+    const r = prng(11), count = Math.round((w * h) / starEvery);
+    for (let i = 0; i < count; i++) {
+      const x = Math.floor((r() * w) / SKY_PX) * SKY_PX, y = Math.floor((r() * h) / SKY_PX) * SKY_PX, big = r() < 0.12;
+      g.fillStyle = css(r() < 0.18 ? haze : star, 0.3 + r() * 0.6);
+      g.fillRect(x, y, big ? SKY_PX * 2 : SKY_PX, big ? SKY_PX * 2 : SKY_PX);
+    }
+  }
+
+  // A cross-shaped sparkle: needle spikes one CSS pixel wide, a soft glow, and a core snapped to the pixel grid.
+  // s = { x, y, reach, core, tint (1 = star colour), phase, born (-1 = always there, else grows in from then) }.
+  function drawSparkle(ctx, s, now, { haze, star }) {
+    const grow = s.born < 0 ? 1 : Math.min(1, (now - s.born) / 500);
+    const tw = reduced ? 1 : 0.82 + 0.18 * Math.sin(now / 420 + s.phase);
+    const reach = s.reach * grow * tw, core = Math.max(SKY_PX, Math.round((s.core * grow) / SKY_PX) * SKY_PX), c = s.tint ? star : haze;
+    const x = Math.round(s.x), y = Math.round(s.y);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const gr = ctx.createLinearGradient(x, y, x + dx * reach, y + dy * reach);
+      gr.addColorStop(0, css(c, 0.9)); gr.addColorStop(1, css(c, 0));
+      ctx.fillStyle = gr;
+      if (dx) ctx.fillRect(dx > 0 ? x : x - reach, y, reach, 1); else ctx.fillRect(x, dy > 0 ? y : y - reach, 1, reach);
+    }
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, core * 3);
+    glow.addColorStop(0, css(c, 0.35)); glow.addColorStop(1, css(c, 0));
+    ctx.fillStyle = glow; ctx.fillRect(x - core * 3, y - core * 3, core * 6, core * 6);
+    ctx.fillStyle = css(c);
+    ctx.fillRect(x - core / 2 + 0.5, y - core / 2 + 0.5, core, core);
+  }
+
+  // The home page's background: the footer's night sky, fixed behind everything below the hero. Fainter haze and
+  // fewer stars than the footer, and the sparkles keep to the side margins so nothing bright sits behind text.
+  // Only the sparkles move (a slow twinkle); the rest is painted once per size or theme change.
+  function pageSky(canvas) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const sky = document.createElement("canvas"), root = document.documentElement;
+    let w = 0, h = 0, dpr = 1, cols = skyColours(canvas), sparks = [];
+    function frame(now) {
+      if (!w) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(sky, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const s of sparks) drawSparkle(ctx, s, now, cols);
+    }
+    function layout() {
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      if (!w) return;
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = sky.width = Math.round(w * dpr); canvas.height = sky.height = Math.round(h * dpr);
+      const g = sky.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paintNightSky(g, w, h, cols, { hazeAlpha: 0.14, starEvery: 2200, band: 0.5, wave: 0.3 });
+      const r = prng(3), gutter = Math.max(40, (w - 1180) / 2), count = Math.round(Math.min(6, Math.max(2, w / 300)));
+      sparks = Array.from({ length: count }, (_, i) => ({
+        x: i % 2 ? w - r() * gutter : r() * gutter, y: (0.1 + 0.8 * r()) * h, reach: i === 0 ? 44 : 12 + r() * 20,
+        core: i === 0 ? 4 : 2, tint: i % 3 === 1 ? 1 : 0, phase: r() * 6.28, born: -1,
+      }));
+      frame(performance.now());
+    }
+    let lastSize = "";
+    new ResizeObserver(() => { const s = `${canvas.clientWidth}x${canvas.clientHeight}`; if (s !== lastSize) { lastSize = s; layout(); } }).observe(canvas);
+    const recolour = () => { cols = skyColours(canvas); layout(); };
+    new MutationObserver(recolour).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", recolour);
+    if (reduced) return;
+    // About 15 frames a second is plenty for a twinkle; skipped while the full-screen hero still covers the page.
+    let last = 0;
+    const loop = (now) => { requestAnimationFrame(loop); if (now - last >= 66 && !(root.classList.contains("fold") && scrollY < 2)) { last = now; frame(now); } };
+    requestAnimationFrame(loop);
+  }
 
   // Theme toggle (the saved choice is applied by an inline script in <head> before paint).
   document.querySelector(".theme-btn")?.addEventListener("click", () => {
@@ -19,6 +123,7 @@
 
   document.querySelectorAll("[data-stepper]").forEach(stepper);
   document.querySelectorAll(".footer-mark").forEach(footerSky);
+  document.querySelectorAll(".page-sky").forEach(pageSky);
 
   // Arriving with a #section link (e.g. "Back to the tour"): glide down to it instead of landing there.
   const target = !/^#step-/.test(location.hash) && location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -38,26 +143,10 @@
   function footerSky(mark) {
     const foot = mark.closest("footer"), canvas = foot.querySelector(".footer-sky"), ctx = canvas && canvas.getContext("2d");
     if (!ctx) return;
-    const word = mark.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420, PX = 2, MAX_USER_SPARKS = 8;
-    let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), rest, warm, star;
+    const word = mark.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420, MAX_USER_SPARKS = 8;
+    let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), cols, rest, warm;
     let px = -1e5, py = -1e5, ring = { x: 0, y: 0, t: -1 }, raf = 0, seen = true, sky = null, sparks = [];
-    const rgb = (c) => cssColour(c).slice(0, 3);
-    const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
-    const colours = () => { const cs = getComputedStyle(mark); rest = rgb(cs.color); warm = rgb(cs.borderTopColor); star = rgb(cs.outlineColor); };
-    // Seeded randomness, so the same sky hangs on every visit and every resize.
-    const prng = (seed) => () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
-    const noise = (x, y) => {
-      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-      const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
-      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-    };
-    const fbm = (x, y) => noise(x, y) * 0.5 + noise(x * 2.1 + 5, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 9) * 0.2;
+    const colours = () => { cols = skyColours(mark); rest = cols.haze; warm = cssColour(getComputedStyle(mark).borderTopColor).slice(0, 3); };
 
     function layout() {
       const width = Math.round(foot.getBoundingClientRect().width);
@@ -111,43 +200,7 @@
       sky.width = canvas.width; sky.height = canvas.height;
       const g = sky.getContext("2d");
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Haze: a wavy band of gas printed as small halftone dots, thinning toward the text row at the top.
-      const HG = 6;
-      g.fillStyle = css(rest, 0.2);
-      for (let y = HG / 2; y < h; y += HG) for (let x = HG / 2; x < w; x += HG) {
-        const band = Math.exp(-((y / h - 0.45 - 0.22 * Math.sin((x / w) * 3.1)) ** 2) / 0.06);
-        const d = (fbm(x / 150, y / 150) * (0.5 + 0.7 * band) - 0.42) * Math.min(1, y / 80);
-        if (d <= 0) continue;
-        const rad = Math.min(1, d / 0.3) * HG * 0.42;
-        if (rad < 0.45) continue;
-        g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
-      }
-      // Stars: square pixels on a 2px grid, some doubled, a few in the accent colour.
-      const r = prng(11), count = Math.round((w * h) / 1500);
-      for (let i = 0; i < count; i++) {
-        const x = Math.floor((r() * w) / PX) * PX, y = Math.floor((r() * h) / PX) * PX, big = r() < 0.12;
-        g.fillStyle = css(r() < 0.18 ? rest : star, 0.3 + r() * 0.6);
-        g.fillRect(x, y, big ? PX * 2 : PX, big ? PX * 2 : PX);
-      }
-    }
-
-    // A cross-shaped sparkle: needle spikes one CSS pixel wide, a soft glow, and a core snapped to the pixel grid.
-    function sparkle(s, now) {
-      const grow = s.born < 0 ? 1 : Math.min(1, (now - s.born) / 500);
-      const tw = reduced ? 1 : 0.82 + 0.18 * Math.sin(now / 420 + s.phase);
-      const reach = s.reach * grow * tw, core = Math.max(PX, Math.round((s.core * grow) / PX) * PX), c = s.tint ? star : rest;
-      const x = Math.round(s.x), y = Math.round(s.y);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const gr = ctx.createLinearGradient(x, y, x + dx * reach, y + dy * reach);
-        gr.addColorStop(0, css(c, 0.9)); gr.addColorStop(1, css(c, 0));
-        ctx.fillStyle = gr;
-        if (dx) ctx.fillRect(dx > 0 ? x : x - reach, y, reach, 1); else ctx.fillRect(x, dy > 0 ? y : y - reach, 1, reach);
-      }
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, core * 3);
-      glow.addColorStop(0, css(c, 0.35)); glow.addColorStop(1, css(c, 0));
-      ctx.fillStyle = glow; ctx.fillRect(x - core * 3, y - core * 3, core * 6, core * 6);
-      ctx.fillStyle = css(c);
-      ctx.fillRect(x - core / 2 + 0.5, y - core / 2 + 0.5, core, core);
+      paintNightSky(g, w, h, cols, { fade: 80 }); // the haze thins toward the text row at the top
     }
 
     function frame(now) {
@@ -156,7 +209,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (sky) ctx.drawImage(sky, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (const s of sparks) sparkle(s, now);
+      for (const s of sparks) drawSparkle(ctx, s, now, cols);
       const growing = sparks.some((s) => s.born >= 0 && now - s.born < 600);
       const age = ring.t < 0 ? Infinity : now - ring.t, ringR = age * 0.9, push = reduced ? 0 : 70;
       let moving = false;
