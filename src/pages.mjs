@@ -1,5 +1,5 @@
 // Page templates. All text comes from data.mjs; scenes come from scenes/.
-import { SITE, LINKS, PERSON, JOBS, MORE_PROJECTS, MILESTONES, LESSONS, CHAPTERS, ASK, VOLUNTEER, HERO_SCENES } from "./data.mjs";
+import { SITE, LINKS, PROFILES, PERSON, JOBS, MORE_PROJECTS, MILESTONES, LESSONS, CHAPTERS, ASK, VOLUNTEER, HERO_SCENES } from "./data.mjs";
 import { ENDPOINTS, jsonLines } from "./api.mjs";
 import { MINIS } from "./scenes/mini.mjs";
 import { esc, map } from "./html.mjs";
@@ -142,7 +142,7 @@ export function homePage() {
   <div class="closing-inner wrap"><div class="closing-card" data-reveal>
     <h2 id="hire">Hiring for backend or AI work?</h2>
     <p>Email is the fastest way to reach me.</p>
-    <div class="cta"><a class="btn primary" href="${mail}">${svgIcon("mail")}${esc(LINKS.email)}</a><a class="btn ghost-light" href="${LINKS.linkedin}" rel="me">LinkedIn</a><a class="btn ghost-light" href="${LINKS.github}" rel="me">GitHub</a></div>
+    <div class="cta"><a class="btn primary" href="${mail}">${svgIcon("mail")}${esc(LINKS.email)}</a>${PROFILES.slice(0, 3).map(([label, url]) => `<a class="btn ghost-light" href="${url}" rel="me">${label}</a>`).join("")}</div>
   </div></div>
 </section>
 </main>`;
@@ -150,15 +150,16 @@ export function homePage() {
   return layout({
     path: "/",
     // The name is already the site name and on the image, so the text says what's here instead of repeating it.
-    title: `${PERSON.name} · ${PERSON.jobTitle}`,
+    title: `${PERSON.name} (${PERSON.nickname}) · ${PERSON.jobTitle}`,
     // No tool names: the stack changes, the search terms people use (backend engineer, AI engineer, APIs, LLM) don't.
-    description: `I build scalable APIs and the LLM-powered features that run on them. ${LESSONS.length} interactive case studies from real production work.`,
+    // Names first, so a search for the full name, "Sifat Ullah" or the nickname matches the snippet.
+    description: `${PERSON.name}, known as ${PERSON.nickname}. I build scalable APIs and the LLM-powered features that run on them. ${LESSONS.length} interactive case studies from real production work.`,
     image: ogPath("home"),
     imageAlt: `${PERSON.name}, ${PERSON.jobTitle}: ${PERSON.shareStack}`,
     ogType: "profile",
     ogExtra: [["profile:first_name", PERSON.name.split(" ").slice(0, -1).join(" ")], ["profile:last_name", PERSON.name.split(" ").at(-1)]],
     jsonld: [
-      { "@type": "ProfilePage", "@id": `${SITE.url}/#page`, url: `${SITE.url}/`, name: `${PERSON.name} · Backend & AI Engineer`, mainEntity: { "@id": personRef["@id"] }, dateModified: BUILD_TIME,
+      { "@type": "ProfilePage", "@id": `${SITE.url}/#page`, url: `${SITE.url}/`, name: `${PERSON.name} (${PERSON.nickname}) · ${PERSON.jobTitle}`, mainEntity: { "@id": personRef["@id"] }, dateModified: BUILD_TIME,
         hasPart: LESSONS.map((l) => ({ "@type": "TechArticle", "@id": `${abs(l.slug)}#article`, headline: l.seoTitle, url: abs(l.slug) })) },
       personNode,
       paperNode,

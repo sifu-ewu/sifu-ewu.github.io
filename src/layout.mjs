@@ -1,5 +1,5 @@
 // The page shell shared by every page: head (SEO, share cards, structured data), top bar and footer.
-import { SITE, LINKS, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
+import { SITE, LINKS, PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
 import { esc } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
 
@@ -16,7 +16,7 @@ export const ogPath = (name) => `/og/${name}.png`;
 export const personRef = { "@type": "Person", "@id": `${SITE.url}/#person`, name: PERSON.name, url: `${SITE.url}/` };
 export const personNode = {
   ...personRef,
-  alternateName: "sifu-ewu",
+  alternateName: PERSON.alternateNames,
   image: PERSON.avatar,
   jobTitle: PERSON.jobTitle,
   description: PERSON.description,
@@ -26,11 +26,13 @@ export const personNode = {
   memberOf: { "@type": "Organization", name: VOLUNTEER.org, url: VOLUNTEER.url, sameAs: [VOLUNTEER.github] },
   email: `mailto:${LINKS.email}`,
   knowsAbout: PERSON.knowsAbout,
-  sameAs: [LINKS.github, LINKS.linkedin],
+  sameAs: PROFILES.map(([, url]) => url),
 };
 export const paperNode = {
   "@type": "ScholarlyArticle", headline: PAPER.title, datePublished: PAPER.year,
-  isPartOf: { "@type": "Periodical", name: PAPER.journal }, url: PAPER.url, author: { "@id": personRef["@id"] },
+  isPartOf: { "@type": "PublicationVolume", volumeNumber: PAPER.volume, isPartOf: { "@type": "Periodical", name: PAPER.journal } },
+  pagination: PAPER.article, url: PAPER.url, sameAs: `https://doi.org/${PAPER.doi}`,
+  identifier: { "@type": "PropertyValue", propertyID: "DOI", value: PAPER.doi }, author: { "@id": personRef["@id"] },
 };
 
 // Small isometric cube used as the logo.
@@ -51,8 +53,7 @@ export function layout({ path, title, shareTitle = title, description, image, im
 <meta name="robots" content="${robots}">
 ${SITE.verification.map((v) => `<meta name="google-site-verification" content="${v}">`).join("\n")}
 ${canonical ? `<link rel="canonical" href="${url}">` : ""}
-<link rel="me" href="${LINKS.github}">
-<link rel="me" href="${LINKS.linkedin}">
+${PROFILES.map(([, url]) => `<link rel="me" href="${url}">`).join("\n")}
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:title" content="${esc(shareTitle)}">
@@ -95,7 +96,7 @@ ${["/assets/site.js", ...scripts].map((src) => `<script src="${src}" defer></scr
 </header>
 ${body}
 <footer class="footer">
-  <p>© ${new Date().getFullYear()} · <a href="mailto:${LINKS.email}">${LINKS.email}</a> · <a href="${LINKS.github}" rel="me">GitHub</a> · <a href="${LINKS.linkedin}" rel="me">LinkedIn</a></p>
+  <p>© ${new Date().getFullYear()} ${esc(PERSON.name)} (${esc(PERSON.nickname)}) · <a href="mailto:${LINKS.email}">${LINKS.email}</a> · ${PROFILES.map(([label, url]) => `<a href="${url}" rel="me">${label}</a>`).join(" · ")}</p>
   <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
 </footer>
 </body>

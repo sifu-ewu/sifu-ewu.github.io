@@ -2,7 +2,8 @@ import { TONES } from "./tones.mjs";
 import { COCOON } from "./lessons/cocoon.mjs";
 import { IELTSBD } from "./lessons/ieltsbd.mjs";
 import { PROJECT_LESSONS } from "./lessons/projects.mjs";
-export { TONES };
+import { PAPER } from "./paper.mjs";
+export { TONES, PAPER };
 
 // Single source of truth for the site: every fact, number and caption comes from Sifat's CV.
 // Pages, structured data, the sitemap and the share images are all generated from this file.
@@ -17,14 +18,30 @@ export const SITE = {
 export const LINKS = {
   github: "https://github.com/sifu-ewu",
   linkedin: "https://www.linkedin.com/in/sifu-ewu",
+  scholar: "https://scholar.google.com/citations?user=4t32OBEAAAAJ",
+  researchgate: "https://www.researchgate.net/profile/Sifat-Ullah-Sharkar",
+  kaggle: "https://www.kaggle.com/sifatullahsharkar",
   email: "ullahsifu@gmail.com",
-  paper: "https://www.sciencedirect.com/science/article/abs/pii/S0264837724003892",
   cocoon: "https://cocoon.agency",
   ieltsbd: "https://ieltsbd.co",
 };
 
+// Every public profile, in one list. Structured data (sameAs), the rel="me" links, the footer and the
+// contact buttons all read it, so adding a profile here adds it everywhere Google looks.
+export const PROFILES = [
+  ["LinkedIn", LINKS.linkedin],
+  ["GitHub", LINKS.github],
+  ["Google Scholar", LINKS.scholar],
+  ["ResearchGate", LINKS.researchgate],
+  ["Kaggle", LINKS.kaggle],
+];
+
 export const PERSON = {
   name: "Sifat Ullah Sharkar",
+  // What friends and colleagues call me; shown next to the full name so a search for it finds this site.
+  nickname: "Sifu",
+  // Other names people search for: the short form, the nickname and the handle used on every profile.
+  get alternateNames() { return ["Sifat Ullah", this.nickname, "sifu-ewu"]; },
   jobTitle: "Backend & AI Engineer",
   employer: "Created by Cocoon",
   lead: "I build backend APIs and the LLM features that run on them, with Node.js, Python, PostgreSQL, MySQL and MongoDB.",
@@ -95,18 +112,13 @@ export const SKILLS = [
   ["Languages", "JavaScript, TypeScript, Python, C++, SQL, PHP"],
 ];
 
-export const PAPER = {
-  title: "Enhancing land management policy in Bangladesh: A blockchain-based framework for transparent and efficient land management",
-  journal: "Land Use Policy", year: "2024", url: LINKS.paper,
-};
-
 // Degree, research and awards as one timeline.
 export const MILESTONES = [
   { when: "2020", title: "Started a B.Sc. in Computer Science", text: "East West University, Dhaka" },
   { when: "2021–23", title: "ICPC regional preliminaries", text: "Competitive programming, three seasons" },
   { when: "2023", title: "Graduated · CGPA 3.60/4.00", text: "Thesis: a blockchain-based land management system" },
-  { when: "2024", title: `Paper in ${PAPER.journal}`, text: PAPER.title, href: PAPER.url },
   { when: "2024", title: "1st Runner-Up, CSE Fest", text: "Project competition at East West University, 50+ teams" },
+  { when: PAPER.year, title: `Paper in ${PAPER.journal}`, text: PAPER.title, href: PAPER.url },
 ];
 
 // Volunteering. Club facts are from thepenguins.club; the role lines are what Sifat does there.

@@ -2,6 +2,7 @@
 // the lesson text says which numbers are real.
 import { W, H, f, svg, text, box, icon, node, pill, arrow, at, from, act, range } from "./kit.mjs";
 import { TONES } from "../tones.mjs";
+import { PAPER } from "../paper.mjs";
 
 const lines = (x, y, rows, { cls = "code", gap = 19 } = {}) => rows.map((r, k) => text(x, y + k * gap, r, { cls })).join("");
 const checkRow = (x, y, label, ok = true, extra = "") => `<g class="check ${ok ? "ok" : "no"}"${extra}><circle cx="${x}" cy="${y - 4}" r="9"/>${text(x, y, ok ? "✓" : "✕", { anchor: "middle", cls: "mark" })}${text(x + 18, y, label, { cls: "lbl sm" })}</g>`;
@@ -108,7 +109,7 @@ ${text(36, 164, "value · size", { cls: "tiny dim" })}${text(140, 164, "1,200,00
   const txs = ["addAdmin", "registerLand", "markMyPropertyAvailable", "RequestForBuy", "AcceptRequest"];
   const bw = 124, bx = (k) => 20 + k * (bw + 15);
   const blocks = txs.map((t, k) => `<g class="blk"${from(k)}${act(k)}>${k ? `<line class="link" x1="${bx(k) - 15}" y1="290" x2="${bx(k)}" y2="290"/>` : ""}${box(bx(k), 254, bw, 72, { tone: TONES.green, rx: 8 })}${text(bx(k) + 10, 274, `block #${8120 + k}`, { cls: "tiny dim" })}${text(bx(k) + 10, 296, t.length > 15 ? t.slice(0, 14) + "…" : t, { cls: "tiny strong" })}${text(bx(k) + 10, 314, "tx ✓", { cls: "tiny" })}</g>`).join("");
-  const recap = `<g${at(6)}>${["React", "MetaMask", "Truffle", "Ganache"].map((t, j) => pill(70 + j * 96, 364, t)).join("")}${pill(560, 364, "Land Use Policy · 2024", { cls: "pill ok" })}</g>`;
+  const recap = `<g${at(6)}>${["React", "MetaMask", "Truffle", "Ganache"].map((t, j) => pill(70 + j * 96, 364, t)).join("")}${pill(560, 364, `${PAPER.journal} · ${PAPER.year}`, { cls: "pill ok" })}</g>`;
   return svg(lesson.title, plot + people + scope + blocks + recap + text(W - 20, 244, "example data", { cls: "dim", anchor: "end" }), { cls: "chain" });
 }
 

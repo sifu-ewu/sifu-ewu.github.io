@@ -1,5 +1,6 @@
 // Lessons for my own projects. Every step is taken from the public code in each repo.
 import { TONES } from "../tones.mjs";
+import { PAPER } from "../paper.mjs";
 
 export const PROJECT_LESSONS = [
   {
@@ -56,7 +57,7 @@ export const PROJECT_LESSONS = [
     title: "Land records nobody can quietly edit",
     seoTitle: "Blockchain land registry in Solidity",
     description: "Land records that can't be secretly changed: each sale is approved on a blockchain and the owner history stays public. From my published thesis.",
-    lede: "My B.Sc. thesis, published in Land Use Policy (2024): land records live in a Solidity contract, so every sale leaves a history nobody can quietly edit.",
+    lede: `My B.Sc. thesis, published in ${PAPER.journal} (${PAPER.year}): land records live in a Solidity contract, so every sale leaves a history nobody can quietly edit.`,
     when: "B.Sc. thesis · 2023",
     repo: "https://github.com/sifu-ewu/Land-Management-Advancement",
     stack: ["Solidity", "Ethereum", "Truffle", "Ganache", "React", "MetaMask"],
@@ -64,7 +65,7 @@ export const PROJECT_LESSONS = [
     metrics: [
       { label: "Records", value: "on Ethereum", from: 1 },
       { label: "Sales", value: "request → accept", from: 3 },
-      { label: "Published", value: "Land Use Policy 2024", from: 6 },
+      { label: "Published", value: `${PAPER.journal} ${PAPER.year}`, from: 6 },
     ],
     steps: [
       { short: "Admins", tag: "Roles", title: "An admin for each area", text: "The account that deploys the contract is the super admin. Land admins are added for a state, district and city, and only an admin can register land." },
@@ -73,7 +74,7 @@ export const PROJECT_LESSONS = [
       { short: "Request", tag: "Buy", title: "A buyer sends a request", text: "Anyone can look a plot up. If it's marked for sale, a buyer can send a purchase request, which the contract records on the plot and in the buyer's own list." },
       { short: "Accept", tag: "Edge case", title: "The owner accepts, ownership moves", text: "When the owner accepts a request, the contract adds the seller to the plot's previous owners, clears every pending request, takes the plot off sale and moves it into the buyer's holdings, all in one transaction." },
       { short: "History", tag: "Audit", title: "A history anyone can read", text: "Each plot's chain of previous owners can be read straight from the contract. Because it lives on the blockchain, no single office can rewrite it." },
-      { short: "Recap", tag: "Recap", title: "From thesis to paper", text: "A React front end talks to the contract through MetaMask, with Truffle and Ganache for local development. The framework was published in Land Use Policy (2024) and won 1st Runner-Up at CSE Fest 2024." },
+      { short: "Recap", tag: "Recap", title: "From thesis to paper", text: `A React front end talks to the contract through MetaMask, with Truffle and Ganache for local development. The framework was published in ${PAPER.journal} (${PAPER.year}) and won 1st Runner-Up at CSE Fest 2024.` },
     ],
   },
 ];
