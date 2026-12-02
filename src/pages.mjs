@@ -1,12 +1,12 @@
 // Page templates. All text comes from data.mjs; scenes come from scenes/.
-import { SITE, LINKS, PROFILES, PERSON, JOBS, MORE_PROJECTS, MILESTONES, LESSONS, CHAPTERS, ASK, VOLUNTEER, HERO_SCENES } from "./data.mjs";
+import { SITE, LINKS, MAIN_PROFILES, PERSON, JOBS, MORE_PROJECTS, MILESTONES, LESSONS, CHAPTERS, ASK, VOLUNTEER, HERO_SCENES } from "./data.mjs";
 import { ENDPOINTS, jsonLines } from "./api.mjs";
 import { MINIS } from "./scenes/mini.mjs";
 import { esc, map } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
 import { renderScene } from "./scenes/index.mjs";
 import { readDiagram, lightName } from "./diagrams.mjs";
-import { layout, abs, ogPath, personRef, personNode, paperNode, logo } from "./layout.mjs";
+import { layout, abs, ogPath, personRef, personNode, paperNode, logo, profileLink } from "./layout.mjs";
 
 export const BUILD_DATE = new Date().toLocaleDateString("sv"); // local YYYY-MM-DD, for the sitemap
 // Structured data wants a full ISO 8601 date-time with a zone (Google flags a bare date as invalid).
@@ -142,7 +142,7 @@ export function homePage() {
   <div class="closing-inner wrap"><div class="closing-card" data-reveal>
     <h2 id="hire">Hiring for backend or AI work?</h2>
     <p>Email is the fastest way to reach me.</p>
-    <div class="cta"><a class="btn primary" href="${mail}">${svgIcon("mail")}${esc(LINKS.email)}</a>${PROFILES.slice(0, 3).map(([label, url]) => `<a class="btn ghost-light" href="${url}" rel="me">${label}</a>`).join("")}</div>
+    <div class="cta"><a class="btn primary" href="${mail}">${svgIcon("mail")}${esc(LINKS.email)}</a>${MAIN_PROFILES.map((p) => profileLink(p, "btn ghost-light")).join("")}</div>
   </div></div>
 </section>
 </main>`;

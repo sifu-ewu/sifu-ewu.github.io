@@ -1,5 +1,5 @@
 // The page shell shared by every page: head (SEO, share cards, structured data), top bar and footer.
-import { SITE, LINKS, PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
+import { SITE, LINKS, PROFILES, MAIN_PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
 import { esc } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
 
@@ -26,7 +26,7 @@ export const personNode = {
   memberOf: { "@type": "Organization", name: VOLUNTEER.org, url: VOLUNTEER.url, sameAs: [VOLUNTEER.github] },
   email: `mailto:${LINKS.email}`,
   knowsAbout: PERSON.knowsAbout,
-  sameAs: PROFILES.map(([, url]) => url),
+  sameAs: PROFILES.map((p) => p.url),
 };
 export const paperNode = {
   "@type": "ScholarlyArticle", headline: PAPER.title, datePublished: PAPER.year,
@@ -34,6 +34,9 @@ export const paperNode = {
   pagination: PAPER.article, url: PAPER.url, sameAs: `https://doi.org/${PAPER.doi}`,
   identifier: { "@type": "PropertyValue", propertyID: "DOI", value: PAPER.doi }, author: { "@id": personRef["@id"] },
 };
+
+// One profile as an icon + label link; the footer and the contact buttons both use it.
+export const profileLink = (p, cls) => `<a class="${cls}" href="${p.url}" rel="me">${svgIcon(p.icon)}<span>${esc(p.label)}</span></a>`;
 
 // Small isometric cube used as the logo.
 export const logo = (size = 26) => `<svg class="logo" width="${size}" height="${size}" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 24,8 13,14 2,8" fill="var(--accent)"/><polygon points="2,8 13,14 13,25 2,19" fill="var(--accent)" opacity=".55"/><polygon points="13,14 24,8 24,19 13,25" fill="var(--accent)" opacity=".8"/></svg>`;
@@ -53,7 +56,7 @@ export function layout({ path, title, shareTitle = title, description, image, im
 <meta name="robots" content="${robots}">
 ${SITE.verification.map((v) => `<meta name="google-site-verification" content="${v}">`).join("\n")}
 ${canonical ? `<link rel="canonical" href="${url}">` : ""}
-${PROFILES.map(([, url]) => `<link rel="me" href="${url}">`).join("\n")}
+${PROFILES.map((p) => `<link rel="me" href="${p.url}">`).join("\n")}
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:title" content="${esc(shareTitle)}">
@@ -96,8 +99,16 @@ ${["/assets/site.js", ...scripts].map((src) => `<script src="${src}" defer></scr
 </header>
 ${body}
 <footer class="footer">
-  <p>© ${new Date().getFullYear()} ${esc(PERSON.name)} (${esc(PERSON.nickname)}) · <a href="mailto:${LINKS.email}">${LINKS.email}</a> · ${PROFILES.map(([label, url]) => `<a href="${url}" rel="me">${label}</a>`).join(" · ")}</p>
-  <p class="muted">Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a></p>
+  <div class="footer-top">
+    <nav class="footer-links" aria-label="Profiles and contact">
+      ${MAIN_PROFILES.map((p) => profileLink(p, "social")).join("")}<a class="social" href="mailto:${LINKS.email}">${svgIcon("mail")}<span>${esc(LINKS.email)}</span></a>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <p>© ${new Date().getFullYear()} ${esc(PERSON.name)} (${esc(PERSON.nickname)})</p>
+    <p>Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a> · <a href="#">Back to top ↑</a></p>
+  </div>
+  <div class="footer-mark" data-word="${esc(PERSON.nickname.toLowerCase())}" aria-hidden="true"><span>${esc(PERSON.nickname.toLowerCase())}</span><canvas></canvas></div>
 </footer>
 </body>
 </html>

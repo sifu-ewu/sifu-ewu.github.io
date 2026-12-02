@@ -26,15 +26,16 @@ export const LINKS = {
   ieltsbd: "https://ieltsbd.co",
 };
 
-// Every public profile, in one list. Structured data (sameAs), the rel="me" links, the footer and the
-// contact buttons all read it, so adding a profile here adds it everywhere Google looks.
+// Every public profile, in one list. Structured data (sameAs) and the rel="me" links read all of them,
+// so Google ties each one to this site. `main` ones are also shown as buttons in the footer and contact card.
 export const PROFILES = [
-  ["LinkedIn", LINKS.linkedin],
-  ["GitHub", LINKS.github],
-  ["Google Scholar", LINKS.scholar],
-  ["ResearchGate", LINKS.researchgate],
-  ["Kaggle", LINKS.kaggle],
+  { label: "LinkedIn", url: LINKS.linkedin, icon: "linkedin", main: true },
+  { label: "GitHub", url: LINKS.github, icon: "github", main: true },
+  { label: "Google Scholar", url: LINKS.scholar, icon: "scholar", main: true },
+  { label: "ResearchGate", url: LINKS.researchgate },
+  { label: "Kaggle", url: LINKS.kaggle },
 ];
+export const MAIN_PROFILES = PROFILES.filter((p) => p.main);
 
 export const PERSON = {
   name: "Sifat Ullah Sharkar",
