@@ -1,5 +1,5 @@
 // The page shell shared by every page: head (SEO, share cards, structured data), top bar and footer.
-import { SITE, LINKS, PROFILES, MAIN_PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
+import { SITE, LINKS, PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
 import { esc } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
 import { readFileSync } from "node:fs";
@@ -106,11 +106,6 @@ ${["/assets/site.js", ...scripts].map((src) => `<script src="${asset(src)}" defe
 </header>
 ${body}
 <footer class="footer">
-  <div class="footer-top">
-    <nav class="footer-links" aria-label="Profiles and contact">
-      ${MAIN_PROFILES.map((p) => profileLink(p, "social")).join("")}<a class="social" href="mailto:${LINKS.email}">${svgIcon("mail")}<span>${esc(LINKS.email)}</span></a>
-    </nav>
-  </div>
   <div class="footer-bottom">
     <p>© ${new Date().getFullYear()} ${esc(PERSON.name)} (${esc(PERSON.nickname)})</p>
     <p>Plain HTML and SVG, built from one data file. <a href="https://github.com/sifu-ewu/sifu-ewu.github.io">Source</a> · <a href="#">Back to top ↑</a></p>

@@ -463,17 +463,11 @@ html:not(.js) .spot { display: none; }
 .chapter li a:hover { background: var(--accent-soft); }
 .chapter li a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-/* Footer: the main profiles on top, copyright and source underneath, then the halftone nickname. */
+/* Footer: copyright and source, then the halftone nickname. Profile buttons live in the contact card above. */
 .footer { border-top: 1px solid var(--line); background: var(--paper); margin-top: 72px; font-size: 14px; }
-.footer-top, .footer-bottom { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
-.footer-top { justify-content: center; padding-top: 28px; padding-bottom: 24px; }
-.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.social { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px;
-  color: var(--ink); text-decoration: none; font: 600 13px/1.2 var(--sans); transition: border-color .15s, background .15s; }
-.social .ico { color: var(--muted); }
-.social:hover { border-color: var(--accent); background: var(--accent-soft); }
-.social:hover .ico { color: var(--accent); }
-.footer-bottom { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 20px; color: var(--muted); font-size: 13px; }
+.footer-bottom { max-width: 1180px; margin: 0 auto; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 24px; color: var(--muted); font-size: 13px; }
+.footer-bottom p { margin: 0; }
 /* The nickname, huge and cropped by the bottom edge. site.js redraws it as halftone dots that part around the
    pointer: color is the dots at rest, border-top-color the warm tone they take while pushed. */
 .footer-mark { position: relative; overflow: hidden; height: 21vw; font-family: var(--display); color: color-mix(in srgb, var(--accent) 78%, var(--paper));
@@ -481,14 +475,7 @@ html:not(.js) .spot { display: none; }
 .footer-mark span { position: absolute; left: 0; right: 0; bottom: -10vw; text-align: center; font: 700 37vw/1 var(--display); letter-spacing: -.02em; }
 .footer-mark canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .footer-mark.dotted span { visibility: hidden; }
-.footer-bottom p { margin: 0; }
 .lesson-page .footer { margin-top: 0; }
-@media (max-width: 640px) {
-  .footer-top, .footer-bottom { padding-left: 16px; padding-right: 16px; }
-  .footer-links { width: 100%; }
-  .social { flex: 1 1 calc(50% - 4px); justify-content: center; }
-  .social:last-child { flex-basis: 100%; }
-}
 
 /* ---------- Lesson ---------- */
 .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: calc(100vh - var(--top)); }
