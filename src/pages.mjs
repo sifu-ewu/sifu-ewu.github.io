@@ -73,6 +73,7 @@ export function homePage() {
   const jobOf = (c) => (c.job === undefined ? null : JOBS[c.job]);
   const chapters = CHAPTERS.filter((c) => c.lessons);
   const body = `<main id="main">
+<canvas class="page-sky" aria-hidden="true"></canvas>
 <section class="hero" data-hero>
   <canvas class="hero-art" width="320" height="180" aria-hidden="true"></canvas>
   <a class="brand hero-badge" href="/" aria-hidden="true" tabindex="-1">${logo()}<span>${esc(PERSON.name)}</span></a>

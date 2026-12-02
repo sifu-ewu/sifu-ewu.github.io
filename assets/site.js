@@ -4,6 +4,10 @@
 // data-a = highlighted on those steps.
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1). Both become [r, g, b, alpha]
+  // with r, g, b in 0–255. hero.js uses it too, for the home page's shaders.
+  const cssColour = (c) => { const v = c.match(/[\d.]+/g).map(Number), k = c.startsWith("color(") ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v[3] ?? 1]; };
+  window.cssColour = cssColour;
 
   // Theme toggle (the saved choice is applied by an inline script in <head> before paint).
   document.querySelector(".theme-btn")?.addEventListener("click", () => {
@@ -37,8 +41,7 @@
     const word = mark.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420, PX = 2, MAX_USER_SPARKS = 8;
     let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), rest, warm, star;
     let px = -1e5, py = -1e5, ring = { x: 0, y: 0, t: -1 }, raf = 0, seen = true, sky = null, sparks = [];
-    // Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1).
-    const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : +v));
+    const rgb = (c) => cssColour(c).slice(0, 3);
     const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
     const colours = () => { const cs = getComputedStyle(mark); rest = rgb(cs.color); warm = rgb(cs.borderTopColor); star = rgb(cs.outlineColor); };
     // Seeded randomness, so the same sky hangs on every visit and every resize.

@@ -259,6 +259,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .wordmark { font: 700 clamp(2.6rem, 6.4vw, 5.4rem)/.98 var(--display); letter-spacing: -.045em; margin: 12px 0 14px; text-shadow: 0 3px 0 rgba(17, 28, 120, .35); }
 .hero-lead { display: inline-block; font: 500 clamp(.9rem, 1.5vw, 1rem)/1.6 var(--mono); color: #fff; max-width: 38em; margin: 0 auto 22px; padding: 12px 18px; background: rgba(14, 22, 96, .88); border: 1px solid rgba(255, 255, 255, .2); border-radius: 4px; }
 .hero-badge { display: none; }
+/* Home page: a dithered aurora drifting behind everything below the hero, drawn by hero.js in 3px pixels.
+   color is the lit pixels (the accent, see-through, a little stronger on the dark theme). */
+.page-sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: pixelated;
+  color: light-dark(color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)); }
 .cvterm { text-align: left; background: rgba(14, 22, 96, .9); border: 1px solid rgba(255, 255, 255, .22); border-radius: 4px; box-shadow: 0 0 0 4px rgba(14, 22, 96, .25), 0 24px 60px -20px rgba(8, 12, 60, .7); font: 13.5px/1.55 var(--mono); color: #e8ebff; }
 .cv-tabs { display: flex; align-items: stretch; border-bottom: 1px solid rgba(255, 255, 255, .12); }
 .cv-tabs button { font: 600 13px var(--mono); color: #b8c2f2; background: none; border: 0; padding: 10px 14px; cursor: pointer; }
