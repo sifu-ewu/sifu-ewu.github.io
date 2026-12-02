@@ -8,7 +8,9 @@ import { renderScene } from "./scenes/index.mjs";
 import { readDiagram, lightName } from "./diagrams.mjs";
 import { layout, abs, ogPath, personRef, personNode, paperNode, logo } from "./layout.mjs";
 
-export const BUILD_DATE = new Date().toLocaleDateString("sv"); // local YYYY-MM-DD
+export const BUILD_DATE = new Date().toLocaleDateString("sv"); // local YYYY-MM-DD, for the sitemap
+// Structured data wants a full ISO 8601 date-time with a zone (Google flags a bare date as invalid).
+const BUILD_TIME = new Date().toISOString().replace(/\.\d+Z$/, "Z");
 export const ogName = (lesson) => lesson.slug.replace(/\/$/, "").replace(/\//g, "-");
 export const chapterOf = (lesson) => CHAPTERS.find((c) => c.id === lesson.chapter);
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -156,7 +158,7 @@ export function homePage() {
     ogType: "profile",
     ogExtra: [["profile:first_name", PERSON.name.split(" ").slice(0, -1).join(" ")], ["profile:last_name", PERSON.name.split(" ").at(-1)]],
     jsonld: [
-      { "@type": "ProfilePage", "@id": `${SITE.url}/#page`, url: `${SITE.url}/`, name: `${PERSON.name} · Backend & AI Engineer`, mainEntity: { "@id": personRef["@id"] }, dateModified: BUILD_DATE,
+      { "@type": "ProfilePage", "@id": `${SITE.url}/#page`, url: `${SITE.url}/`, name: `${PERSON.name} · Backend & AI Engineer`, mainEntity: { "@id": personRef["@id"] }, dateModified: BUILD_TIME,
         hasPart: LESSONS.map((l) => ({ "@type": "TechArticle", "@id": `${abs(l.slug)}#article`, headline: l.seoTitle, url: abs(l.slug) })) },
       personNode,
       paperNode,
@@ -238,7 +240,7 @@ export function lessonPage(lesson) {
     ogType: "article",
     jsonld: [
       { "@type": "TechArticle", "@id": `${url}#article`, url, headline: lesson.seoTitle, name: lesson.title, description: lesson.description,
-        author: personRef, about: { "@type": "Thing", name: chapter.title }, keywords: lesson.stack.join(", "), dateModified: BUILD_DATE,
+        author: personRef, about: { "@type": "Thing", name: chapter.title }, keywords: lesson.stack.join(", "), dateModified: BUILD_TIME,
         image: abs(ogPath(ogName(lesson))), isPartOf: { "@id": `${SITE.url}/#site` },
         hasPart: lesson.steps.map((s, i) => ({ "@type": "WebPageElement", name: `Step ${i + 1}: ${s.title}`, text: s.text, url: `${url}#step-${i + 1}` })) },
       { "@type": "BreadcrumbList", itemListElement: [
