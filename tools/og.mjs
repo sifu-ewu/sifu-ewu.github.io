@@ -28,18 +28,20 @@ const page = (style, body, theme = "light") => `<!doctype html><html data-theme=
 <style>${css}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}${style}</style></head><body>${body}</body></html>`;
 
-// Lesson cards: title on the left, the lesson's scene at its last step on the right.
+// Lesson cards: kicker and title centred on top, the lesson's scene at its last step below, the name at the foot.
+// WhatsApp, Telegram and Slack often show only a square cut from the middle (x 285–915), so the words stay inside
+// that square; the scene runs the full width and its middle is what the square shows.
 const lessonCard = (l) => page(`
-.og{display:grid;grid-template-columns:430px 1fr;height:630px;background-color:var(--bg);
+.og{display:flex;flex-direction:column;align-items:center;height:630px;box-sizing:border-box;padding:40px 0 30px;text-align:center;background-color:var(--bg);
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
-.og-text{padding:60px 0 52px 60px;display:flex;flex-direction:column;gap:16px}
-.og-text h1{font-size:50px;line-height:1.05}
-.og-text p.sub{font-size:21px;color:var(--muted);line-height:1.4}
-.og-foot{margin-top:auto;display:flex;align-items:center;gap:12px;font:600 18px var(--mono)}
-.og-scene{display:flex;align-items:center;padding:28px 36px 28px 12px}
-.og-scene .scene{width:100%;border:1px solid var(--line);padding:8px}`,
-`<div class="og"><div class="og-text"><p class="kicker" style="font-size:15px">${esc(chapterOf(l).title)} · ${l.steps.length} steps</p><h1>${esc(l.title)}</h1><p class="sub">${esc(l.stack.slice(0, 4).join(" · "))}</p>
-<p class="og-foot">${logo(30)}${esc(PERSON.name)}</p></div><div class="og-scene"><figure class="scene">${renderScene(l, { step: lastStep(l) })}</figure></div></div>`);
+.og .kicker{font-size:15px;margin:0}
+.og h1{font-size:50px;line-height:1.04;max-width:600px;margin:12px 0 0;text-wrap:balance}
+.og-scene{flex:1;min-height:0;width:100%;display:flex;justify-content:center;padding:22px 40px 18px;box-sizing:border-box}
+.og-scene .scene{height:100%;margin:0;border:1px solid var(--line);padding:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;max-width:100%}
+.og-scene .scene svg{height:100%;width:auto;max-width:100%}
+.og-foot{display:flex;align-items:center;gap:10px;font:600 17px var(--mono);margin:0}`,
+`<div class="og"><p class="kicker">${esc(chapterOf(l).title)} · ${l.steps.length} steps</p><h1>${esc(l.title)}</h1>
+<div class="og-scene"><figure class="scene">${renderScene(l, { step: lastStep(l) })}</figure></div><p class="og-foot">${logo(26)}${esc(PERSON.name)}</p></div>`);
 
 // Home card: the Dhaka pixel scene from the hero, with the name on top. WhatsApp, Telegram and Slack often show only
 // a square thumbnail cut from the middle (x 285–915), so everything that matters sits in that square: the name on

@@ -150,7 +150,7 @@ export function homePage() {
     // The name is already the site name and on the image, so the text says what's here instead of repeating it.
     title: `${PERSON.name} · ${PERSON.jobTitle}`,
     // No tool names: the stack changes, the search terms people use (backend engineer, AI engineer, APIs, LLM) don't.
-    description: `Backend & AI engineer building scalable APIs and the LLM-powered features that run on them. ${LESSONS.length} interactive case studies from real production work.`,
+    description: `I build scalable APIs and the LLM-powered features that run on them. ${LESSONS.length} interactive case studies from real production work.`,
     image: ogPath("home"),
     imageAlt: `${PERSON.name}, ${PERSON.jobTitle}: ${PERSON.shareStack}`,
     ogType: "profile",

@@ -176,7 +176,7 @@ export const IELTSBD = [
     slug: "work/ielts-bangladesh/uptime/",
     title: "Keeping live exams online",
     seoTitle: "99.9% uptime on two PHP platforms",
-    description: "How Sifat Ullah Sharkar kept IELTS Bangladesh at 99.9% uptime for 1,000+ users: Docker parity, git deploys, lint before swap and hardening.",
+    description: "How I kept IELTS Bangladesh at 99.9% uptime for 1,000+ users: Docker parity, git deploys, lint before swap and hardening.",
     lede: "Two live PHP platforms with real exams running on them: the habits that kept them up.",
     when: "IELTS Bangladesh",
     link: ELEARN,
