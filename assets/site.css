@@ -608,7 +608,9 @@ html:not(.js) .controls, html:not(.js) .hint, html:not(.js) .progress { display:
   .cv-tour { display: none; }
   .scroll-cue { display: none; }
   /* Lesson on phones: scene, then the current step, then the rest. */
-  .lesson { display: flex; flex-direction: column; gap: 12px; }
+  /* stretch: the desktop grid's align-items: start would otherwise shrink every card to its content here */
+  .lesson { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .metrics div:last-child:nth-child(odd) { grid-column: 1 / -1; } /* an odd one out spans the row, no gap beside it */
   .lesson .stage, .lesson .panel { display: contents; }
   .crumbs { order: 1; } .stage-head { order: 2; } .lesson .scene { order: 3; } .timeline { order: 4; }
   .panel-card { order: 7; } .panel-card:first-child { order: 5; } .metrics { order: 6; }
