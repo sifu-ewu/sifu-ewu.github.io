@@ -44,10 +44,11 @@ export const PERSON = {
   get alternateNames() { return ["Sifat Ullah", this.nickname, "sifu-ewu"]; },
   jobTitle: "Backend & AI Engineer",
   employer: "Created by Cocoon",
-  lead: "I build backend APIs and the LLM features that run on them, with Node.js, Python, PostgreSQL, MySQL and MongoDB.",
+  // No tool names: the stack changes from project to project; what I build doesn't.
+  lead: "I build scalable backend APIs and the AI features that run on them, in whatever stack the problem needs.",
   // The line under the name on the share image: what I build, not which tools (those change; the image shouldn't).
   shareStack: "Scalable APIs · AI-powered products",
-  description: "Backend & AI engineer building Node.js, Express and TypeScript APIs and LLM features: tool calling, AI agents and retrieval-augmented generation (RAG).",
+  description: "Backend & AI engineer building scalable APIs and LLM features: tool calling, AI agents and retrieval-augmented generation (RAG).",
   avatar: "https://avatars.githubusercontent.com/u/59747535?v=4",
   knowsAbout: ["Node.js", "Express.js", "TypeScript", "JavaScript", "MongoDB", "PostgreSQL", "GraphQL", "REST APIs", "WebSocket", "React", "Next.js", "LLM integration", "AI agents", "Tool calling", "Model Context Protocol", "Retrieval-augmented generation", "Docker", "GitHub Actions", "AWS", "Azure", "Python", "YOLO", "Solidity"],
 };
