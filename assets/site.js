@@ -4,6 +4,16 @@
 // data-a = highlighted on those steps.
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Shared by the canvases below. Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1).
+  const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : +v));
+  const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
+  // Seeded randomness, so the same picture shows on every visit and every resize.
+  const prng = (seed) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 
   // Theme toggle (the saved choice is applied by an inline script in <head> before paint).
   document.querySelector(".theme-btn")?.addEventListener("click", () => {
@@ -15,6 +25,7 @@
 
   document.querySelectorAll("[data-stepper]").forEach(stepper);
   document.querySelectorAll(".footer-mark").forEach(footerSky);
+  document.querySelectorAll(".page-lattice").forEach(lattice);
 
   // Arriving with a #section link (e.g. "Back to the tour"): glide down to it instead of landing there.
   const target = !/^#step-/.test(location.hash) && location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -24,6 +35,112 @@
   const io = "IntersectionObserver" in window && new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" }); // any part in view counts, so tall blocks on phones still reveal
   document.querySelectorAll("[data-reveal]").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
   document.documentElement.classList.add("reveal-ready"); // hiding before reveal starts only now, so a failed script never hides content
+
+  // The home page background: a slow geometric lattice. Points drift in loose clusters; a Delaunay triangulation
+  // joins them and only short edges are drawn, so the mesh breaks into islands. Near the pointer the points are
+  // pushed aside and light up in the accent colour, and a click sends a pulse out through the lattice. Colours
+  // come from CSS on the canvas (color = lines and points, border-top-color = accent), so it follows the theme.
+  function lattice(canvas) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const root = document.documentElement, LINK = 170, PUSH = 150, PULSE_MS = 1600;
+    let w = 0, h = 0, dpr = 1, laidW = 0, pts = [], line, accent, px = -1e5, py = -1e5, pulse = { x: 0, y: 0, t: -1e9 };
+    const colours = () => { const cs = getComputedStyle(canvas); line = rgb(cs.color); accent = rgb(cs.borderTopColor); };
+    const mix = (k) => line.map((c, i) => c + (accent[i] - c) * k);
+    const point = (x, y, r) => ({ hx: x, hy: y, x, y, ox: 0, oy: 0, ph: r() * 6.2832, sp: 0.15 + r() * 0.3, e: 0 });
+
+    function layout() {
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      if (!w) return;
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      if (w !== laidW) { // new points only when the width changes, so a phone's address bar sliding doesn't reshuffle them
+        laidW = w;
+        const r = prng(5), clusters = Math.max(3, Math.round((w * h) / 160000));
+        pts = [];
+        for (let c = 0; c < clusters; c++) {
+          const cx = r() * w, cy = r() * h, spread = 80 + r() * 120;
+          for (let i = 0, n = 6 + Math.floor(r() * 8); i < n; i++) { const a = r() * 6.2832, d = spread * Math.sqrt(r()); pts.push(point(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r)); }
+        }
+        for (let i = 0; i < clusters * 2; i++) pts.push(point(r() * w, r() * h, r)); // strays: lone dots
+      }
+      draw(performance.now());
+    }
+
+    // Bowyer–Watson: add the points one by one, replacing every triangle whose circumcircle holds the new point.
+    function triangulate(P) {
+      const n = P.length, big = (w + h) * 10, V = [...P, { x: -big, y: -big }, { x: w / 2, y: big }, { x: w + big, y: -big }];
+      const tri = (a, b, c) => {
+        const A = V[a], B = V[b], C = V[c], d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y)) || 1e-9;
+        const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+        const x = (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d, y = (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d;
+        return { v: [a, b, c], x, y, r2: (A.x - x) ** 2 + (A.y - y) ** 2 };
+      };
+      let tris = [tri(n, n + 1, n + 2)];
+      for (let i = 0; i < n; i++) {
+        const p = V[i], edges = new Map(), keep = [];
+        for (const t of tris) {
+          if ((p.x - t.x) ** 2 + (p.y - t.y) ** 2 >= t.r2) { keep.push(t); continue; }
+          for (const [a, b] of [[t.v[0], t.v[1]], [t.v[1], t.v[2]], [t.v[2], t.v[0]]]) { const k = a < b ? a * 4096 + b : b * 4096 + a; edges.set(k, edges.has(k) ? null : [a, b]); }
+        }
+        for (const e of edges.values()) if (e) keep.push(tri(e[0], e[1], i)); // the hole's outline, fanned to the new point
+        tris = keep;
+      }
+      return tris.filter((t) => t.v.every((k) => k < n)).map((t) => t.v);
+    }
+
+    function draw(now) {
+      if (!w) return;
+      const t = now / 1000, age = now - pulse.t, R = age * 0.7, drift = reduced ? 0 : 7;
+      for (const p of pts) {
+        // Drift around home; pushed aside near the pointer (eased, so it springs back); energy from the pointer or the pulse.
+        const dx = p.hx - px, dy = p.hy - py, d = Math.hypot(dx, dy) + 0.001, k = reduced ? 0 : Math.max(0, 1 - d / PUSH) ** 2;
+        p.ox += ((dx / d) * k * 36 - p.ox) * 0.12; p.oy += ((dy / d) * k * 36 - p.oy) * 0.12;
+        p.x = p.hx + Math.sin(t * p.sp + p.ph) * drift + p.ox; p.y = p.hy + Math.cos(t * p.sp * 0.8 + p.ph) * drift + p.oy;
+        const band = age < PULSE_MS ? Math.max(0, 1 - Math.abs(Math.hypot(p.hx - pulse.x, p.hy - pulse.y) - R) / 70) * (1 - age / PULSE_MS) : 0;
+        p.e = Math.min(1, p.e + (Math.max(k * 1.6, band) - p.e) * 0.15);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1;
+      const drawn = new Set(), far = (A, B) => Math.hypot(A.x - B.x, A.y - B.y) > LINK;
+      for (const [a, b, c] of triangulate(pts)) {
+        const A = pts[a], B = pts[b], C = pts[c];
+        if (far(A, B) || far(B, C) || far(C, A)) continue; // long edges hidden: the mesh falls apart into islands
+        const e = (A.e + B.e + C.e) / 3;
+        ctx.fillStyle = css(mix(e), 0.035 + 0.12 * e);
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath(); ctx.fill();
+        for (const [i, j] of [[a, b], [b, c], [c, a]]) {
+          const key = i < j ? i * 4096 + j : j * 4096 + i;
+          if (drawn.has(key)) continue;
+          drawn.add(key);
+          const P = pts[i], Q = pts[j], ee = (P.e + Q.e) / 2;
+          ctx.strokeStyle = css(mix(ee), 0.14 + 0.4 * ee);
+          ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(Q.x, Q.y); ctx.stroke();
+        }
+      }
+      for (const p of pts) {
+        ctx.fillStyle = css(mix(p.e), 0.4 + 0.6 * p.e);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.8 + p.e * 1.4, 0, 6.2832); ctx.fill();
+        if (p.e > 0.25) { ctx.strokeStyle = css(accent, (p.e - 0.25) * 0.6); ctx.beginPath(); ctx.arc(p.x, p.y, 6 + p.e * 3, 0, 6.2832); ctx.stroke(); }
+      }
+    }
+
+    colours();
+    let lastSize = "";
+    new ResizeObserver(() => { const s = `${canvas.clientWidth}x${canvas.clientHeight}`; if (s !== lastSize) { lastSize = s; layout(); } }).observe(canvas);
+    const recolour = () => { colours(); draw(performance.now()); };
+    new MutationObserver(recolour).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", recolour);
+    if (reduced) return; // a still lattice
+    addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+    document.addEventListener("pointerleave", () => { px = py = -1e5; });
+    addEventListener("pointerdown", (e) => { if (!e.target.closest("a,button,input,textarea,select")) pulse = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    // About 30 frames a second; skipped while the full-screen hero still covers the page.
+    let last = 0;
+    const loop = (now) => { requestAnimationFrame(loop); if (now - last >= 33 && !(root.classList.contains("fold") && scrollY < 2)) { last = now; draw(now); } };
+    requestAnimationFrame(loop);
+  }
 
   // The footer sky: a pixel night sky (halftone haze, grid-snapped stars, cross-shaped sparkles) with the
   // nickname printed in halftone dots along the bottom edge. Each word dot is sized by how much of the letter
@@ -37,17 +154,7 @@
     const word = mark.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420, PX = 2, MAX_USER_SPARKS = 8;
     let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), rest, warm, star;
     let px = -1e5, py = -1e5, ring = { x: 0, y: 0, t: -1 }, raf = 0, seen = true, sky = null, sparks = [];
-    // Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1).
-    const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : +v));
-    const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
     const colours = () => { const cs = getComputedStyle(mark); rest = rgb(cs.color); warm = rgb(cs.borderTopColor); star = rgb(cs.outlineColor); };
-    // Seeded randomness, so the same sky hangs on every visit and every resize.
-    const prng = (seed) => () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
     const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
     const noise = (x, y) => {
       const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
