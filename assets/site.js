@@ -37,16 +37,19 @@
   document.documentElement.classList.add("reveal-ready"); // hiding before reveal starts only now, so a failed script never hides content
 
   // The home page background: a slow geometric lattice. Points drift in loose clusters; a Delaunay triangulation
-  // joins them and only short edges are drawn, so the mesh breaks into islands. Near the pointer the points are
+  // joins them and only short edges are drawn, so the mesh breaks into islands. It lives in the side margins and
+  // fades out before the content column (.wrap, 1180px), so nothing sits behind text. Near the pointer the points are
   // pushed aside and light up in the accent colour, and a click sends a pulse out through the lattice. Colours
   // come from CSS on the canvas (color = lines and points, border-top-color = accent), so it follows the theme.
   function lattice(canvas) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const root = document.documentElement, LINK = 170, PUSH = 150, PULSE_MS = 1600;
-    let w = 0, h = 0, dpr = 1, laidW = 0, pts = [], line, accent, px = -1e5, py = -1e5, pulse = { x: 0, y: 0, t: -1e9 };
+    const root = document.documentElement, LINK = 170, PUSH = 150, PULSE_MS = 1600, CONTENT = 1180;
+    let w = 0, h = 0, dpr = 1, band = 0, laidW = 0, pts = [], line, accent, px = -1e5, py = -1e5, pulse = { x: 0, y: 0, t: -1e9 };
     const colours = () => { const cs = getComputedStyle(canvas); line = rgb(cs.color); accent = rgb(cs.borderTopColor); };
     const mix = (k) => line.map((c, i) => c + (accent[i] - c) * k);
+    // How much of the lattice shows at x: all of it in the margin, none from just inside the content column.
+    const side = (x) => Math.max(0, Math.min(1, (band + 30 - Math.min(x, w - x)) / 90));
     const point = (x, y, r) => ({ hx: x, hy: y, x, y, ox: 0, oy: 0, ph: r() * 6.2832, sp: 0.15 + r() * 0.3, e: 0 });
 
     function layout() {
@@ -56,13 +59,16 @@
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       if (w !== laidW) { // new points only when the width changes, so a phone's address bar sliding doesn't reshuffle them
         laidW = w;
-        const r = prng(5), clusters = Math.max(3, Math.round((w * h) / 160000));
+        band = Math.max(w < 700 ? 30 : 110, (w - CONTENT) / 2 + 20); // the margin, up to where the text starts
+        const r = prng(5), clusters = Math.max(4, Math.round((2 * band * h) / 45000));
+        const edgeX = (c) => (c % 2 ? w - r() * band * 0.8 : r() * band * 0.8); // alternate left and right
+        const add = (x, y) => { if (side(x) > 0) pts.push(point(x, y, r)); };
         pts = [];
         for (let c = 0; c < clusters; c++) {
-          const cx = r() * w, cy = r() * h, spread = 80 + r() * 120;
-          for (let i = 0, n = 6 + Math.floor(r() * 8); i < n; i++) { const a = r() * 6.2832, d = spread * Math.sqrt(r()); pts.push(point(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r)); }
+          const cx = edgeX(c), cy = r() * h, spread = 50 + r() * 70;
+          for (let i = 0, n = 6 + Math.floor(r() * 8); i < n; i++) { const a = r() * 6.2832, d = spread * Math.sqrt(r()); add(cx + Math.cos(a) * d, cy + Math.sin(a) * d); }
         }
-        for (let i = 0; i < clusters * 2; i++) pts.push(point(r() * w, r() * h, r)); // strays: lone dots
+        for (let i = 0; i < clusters * 2; i++) add(edgeX(i), r() * h); // strays: lone dots
       }
       draw(performance.now());
     }
@@ -107,22 +113,25 @@
       for (const [a, b, c] of triangulate(pts)) {
         const A = pts[a], B = pts[b], C = pts[c];
         if (far(A, B) || far(B, C) || far(C, A)) continue; // long edges hidden: the mesh falls apart into islands
-        const e = (A.e + B.e + C.e) / 3;
-        ctx.fillStyle = css(mix(e), 0.035 + 0.12 * e);
+        const e = (A.e + B.e + C.e) / 3, s = side((A.x + B.x + C.x) / 3);
+        if (!s) continue;
+        ctx.fillStyle = css(mix(e), (0.035 + 0.12 * e) * s);
         ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath(); ctx.fill();
         for (const [i, j] of [[a, b], [b, c], [c, a]]) {
           const key = i < j ? i * 4096 + j : j * 4096 + i;
           if (drawn.has(key)) continue;
           drawn.add(key);
           const P = pts[i], Q = pts[j], ee = (P.e + Q.e) / 2;
-          ctx.strokeStyle = css(mix(ee), 0.14 + 0.4 * ee);
+          ctx.strokeStyle = css(mix(ee), (0.14 + 0.4 * ee) * side((P.x + Q.x) / 2));
           ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(Q.x, Q.y); ctx.stroke();
         }
       }
       for (const p of pts) {
-        ctx.fillStyle = css(mix(p.e), 0.4 + 0.6 * p.e);
+        const s = side(p.x);
+        if (!s) continue;
+        ctx.fillStyle = css(mix(p.e), (0.4 + 0.6 * p.e) * s);
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.8 + p.e * 1.4, 0, 6.2832); ctx.fill();
-        if (p.e > 0.25) { ctx.strokeStyle = css(accent, (p.e - 0.25) * 0.6); ctx.beginPath(); ctx.arc(p.x, p.y, 6 + p.e * 3, 0, 6.2832); ctx.stroke(); }
+        if (p.e > 0.25) { ctx.strokeStyle = css(accent, (p.e - 0.25) * 0.6 * s); ctx.beginPath(); ctx.arc(p.x, p.y, 6 + p.e * 3, 0, 6.2832); ctx.stroke(); }
       }
     }
 
