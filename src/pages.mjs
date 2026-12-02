@@ -154,7 +154,7 @@ export function homePage() {
     title: `${PERSON.name} (${PERSON.nickname}) · ${PERSON.jobTitle}`,
     // No tool names: the stack changes, the search terms people use (backend engineer, AI engineer, APIs, LLM) don't.
     // Names first, so a search for the full name, "Sifat Ullah" or the nickname matches the snippet.
-    description: `${PERSON.name}, known as ${PERSON.nickname}. I build scalable APIs and the LLM-powered features that run on them. ${LESSONS.length} interactive case studies from real production work.`,
+    description: `I build the APIs behind the product and the AI features on top. Take an interactive tour of ${LESSONS.length} systems I shipped.`,
     image: ogPath("home"),
     imageAlt: `${PERSON.name}, ${PERSON.jobTitle}: ${PERSON.shareStack}`,
     ogType: "profile",
