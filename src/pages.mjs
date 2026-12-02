@@ -219,8 +219,8 @@ export function lessonPage(lesson) {
       ${ext ? `<p class="ext"><a href="${ext.url}">${esc(ext.label)} ${svgIcon("link")}</a></p>` : ""}
     </div>
     <nav class="panel-card pager" aria-label="More lessons">
-      ${prevL ? `<a href="${lessonHref(prevL.slug)}"><span class="kicker">Previous</span>${esc(prevL.title)}</a>` : "<span></span>"}
-      ${nextL ? `<a class="next" href="${lessonHref(nextL.slug)}"><span class="kicker">Next</span>${esc(nextL.title)}</a>` : ""}
+      ${nextL ? `<a class="next" href="${lessonHref(nextL.slug)}"><span class="pg-text"><span class="kicker">Next lesson</span>${esc(nextL.title)}</span>${svgIcon("arrow", { size: 18 })}</a>` : ""}
+      ${prevL ? `<a class="prev" href="${lessonHref(prevL.slug)}">${svgIcon("arrow", { size: 18 })}<span class="pg-text"><span class="kicker">Previous</span>${esc(prevL.title)}</span></a>` : ""}
     </nav>
     <div class="panel-card hire">
       <p class="hire-kicker">Like how this was built?</p>
