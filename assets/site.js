@@ -32,7 +32,7 @@
   function halftone(box) {
     const canvas = box.querySelector("canvas"), ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const word = box.dataset.word, CROP = 0.3, RING_MS = 900;
+    const word = box.dataset.word, CROP = 0.3, RING_MS = 900, MAX_SIZE = 420;
     let w = 0, h = 0, dpr = 1, gap = 7, n = 0, dots = new Float32Array(0), rest, warm;
     let px = -1e5, py = -1e5, ring = { x: 0, y: 0, t: -1 }, raf = 0, seen = true;
     // Computed colours arrive as rgb(0–255) or, from color-mix(), as color(srgb 0–1).
@@ -44,7 +44,8 @@
       if (!width) return;
       const font = getComputedStyle(box).fontFamily, m = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       m.font = `700 100px ${font}`;
-      const size = (100 * width * 0.96) / m.measureText(word).width;
+      // A signature, not a billboard: about 60% of the width on wide screens (capped), nearly full width on phones.
+      const size = Math.min(MAX_SIZE, (100 * width * (width < 640 ? 0.9 : 0.6)) / m.measureText(word).width);
       m.font = `700 ${size}px ${font}`;
       const t = m.measureText(word), cap = t.actualBoundingBoxAscent || size * 0.72;
       w = width; h = Math.round(cap * (1 - CROP) + size * 0.06);

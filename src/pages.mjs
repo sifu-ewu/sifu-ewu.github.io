@@ -226,7 +226,7 @@ export function lessonPage(lesson) {
     <div class="panel-card hire">
       <p class="hire-kicker">Like how this was built?</p>
       <h2>Let's talk backend and AI.</h2>
-      <div class="cta"><a class="btn primary small" href="${mail}">${svgIcon("mail")}Email me</a><a class="btn ghost-light small" href="${LINKS.linkedin}" rel="me">LinkedIn</a></div>
+      <div class="cta"><a class="btn primary small" href="${mail}">${svgIcon("mail")}Email me</a>${MAIN_PROFILES.map((p) => profileLink(p, "btn ghost-light small")).join("")}</div>
     </div>
   </aside>
 </main>

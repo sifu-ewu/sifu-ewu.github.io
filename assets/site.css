@@ -470,9 +470,9 @@ html:not(.js) .spot { display: none; }
 .footer-bottom p { margin: 0; }
 /* The nickname, huge and cropped by the bottom edge. site.js redraws it as halftone dots that part around the
    pointer: color is the dots at rest, border-top-color the warm tone they take while pushed. */
-.footer-mark { position: relative; overflow: hidden; height: 21vw; font-family: var(--display); color: color-mix(in srgb, var(--accent) 78%, var(--paper));
+.footer-mark { position: relative; overflow: hidden; height: min(13vw, 230px); font-family: var(--display); color: color-mix(in srgb, var(--accent) 78%, var(--paper));
   border-top: 0 solid light-dark(#e0762a, #f59e4a); touch-action: pan-y; user-select: none; }
-.footer-mark span { position: absolute; left: 0; right: 0; bottom: -10vw; text-align: center; font: 700 37vw/1 var(--display); letter-spacing: -.02em; }
+.footer-mark span { position: absolute; left: 0; right: 0; bottom: -6vw; text-align: center; font: 700 min(23vw, 420px)/1 var(--display); letter-spacing: -.02em; }
 .footer-mark canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .footer-mark.dotted span { visibility: hidden; }
 .lesson-page .footer { margin-top: 0; }
