@@ -2,6 +2,13 @@
 import { SITE, LINKS, PROFILES, MAIN_PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
 import { esc } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+// GitHub Pages lets browsers keep a file for 10 minutes, so a fresh page could pair with yesterday's
+// stylesheet or script. Every asset link carries a hash of the file's content: a change gets a new URL.
+const ROOT = new URL("../", import.meta.url);
+export const asset = (path) => `${path}?v=${createHash("sha1").update(readFileSync(new URL(path.slice(1), ROOT))).digest("hex").slice(0, 8)}`;
 
 // Geist for text and headings, Geist Mono for code and labels, Pixelify Sans only for small pixel-art accents.
 const PIXEL_TEXT = [...new Set(PERSON.jobTitle.toUpperCase() + HERO_SCENES.map(([, l]) => l).join(""))].sort().join("");
@@ -80,9 +87,9 @@ ${ogExtra.map(([k, v]) => `<meta property="${k}" content="${esc(v)}">\n`).join("
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${FONTS_URLS.map((u) => `<link rel="preload" as="style" href="${esc(u)}" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="${esc(u)}"></noscript>`).join("")}
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="${asset("/assets/site.css")}">
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-${["/assets/site.js", ...scripts].map((src) => `<script src="${src}" defer></script>`).join("")}
+${["/assets/site.js", ...scripts].map((src) => `<script src="${asset(src)}" defer></script>`).join("")}
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": jsonld })}</script>
 </head>
 <body class="${bodyClass}">
