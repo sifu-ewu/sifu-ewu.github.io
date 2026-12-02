@@ -1,7 +1,7 @@
 /* ---------- Tokens: light-dark() keeps one list for both themes ---------- */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f3f1ec, #101318); --paper: light-dark(#fbfaf7, #161a21); --ink: light-dark(#1c222b, #e7ecf2); --muted: light-dark(#5f6875, #9aa4b2);
+  --bg: light-dark(#f3f1ec, #101318); --paper: light-dark(#fbfaf7, #161a21); --ink: light-dark(#1c222b, #e7ecf2); --muted: light-dark(#525b68, #b9c2ce);
   --line: light-dark(#e3dfd6, #252b35); --line-strong: light-dark(#cfc8ba, #353d49); --grid: light-dark(rgba(28, 34, 43, .055), rgba(231, 236, 242, .045));
   --accent: light-dark(#0e8f86, #2dd4bf); --accent-ink: light-dark(#ffffff, #06201d); --accent-soft: light-dark(rgba(14, 143, 134, .12), rgba(45, 212, 191, .12));
   --tile: light-dark(#fffdf8, #1c212a); --tile-side: light-dark(#e9e4d9, #12161c); --edge: light-dark(#cdc5b5, #3a4250); --route: light-dark(#0e8f86, #ffd166);
