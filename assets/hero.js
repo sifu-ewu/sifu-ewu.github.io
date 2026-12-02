@@ -214,15 +214,17 @@
   // Not on phones: pinning a full-screen hero and clipping it while the browser's address bar slides in and out
   // leaves torn strips of the scene on screen, so there the hero simply scrolls away like the rest of the page.
   const phone = matchMedia("(max-width: 640px)");
-  if (hero && brand && !reduced) {
+  if (hero && brand) {
     const inner = hero.querySelector(".hero-inner");
     const ease = (k) => k * k * (3 - 2 * k); // smoothstep: the hero shrinks as fast as the page rises
     const update = () => {
       // The fold pins the hero to the screen, so it is only used when everything in the hero fits on it
       // (on a short phone screen the hero simply scrolls like the rest of the page).
-      const fits = !phone.matches && inner.offsetHeight + 40 <= innerHeight; // inner includes the padding that clears the scene buttons
+      const fits = !reduced && !phone.matches && inner.offsetHeight + 40 <= innerHeight; // inner includes the padding that clears the scene buttons
       root.classList.toggle("fold", fits);
-      if (!fits) { hero.style.clipPath = ""; root.classList.remove("folding"); root.classList.toggle("folded", scrollY > hero.offsetHeight - 60); return; } // past the hero: solid top bar
+      // No fold: the top bar turns solid once the hero is gone, or on a phone as soon as the page moves, so the logo
+      // and the menu never sit on top of the hero's text.
+      if (!fits) { hero.style.clipPath = ""; root.classList.remove("folding"); root.classList.toggle("folded", scrollY > (phone.matches ? 8 : hero.offsetHeight - 60)); return; }
       const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.6))), e = ease(p);
       // Target: the logo and name inside the badge, plus a little padding.
       const rs = [...brand.children].map((c) => c.getBoundingClientRect()), padX = 12, padY = 7;
