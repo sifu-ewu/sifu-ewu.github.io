@@ -8,7 +8,7 @@ export { TONES };
 // Pages, structured data, the sitemap and the share images are all generated from this file.
 
 export const SITE = {
-  url: "https://sifu-ewu.github.io",
+  url: "https://sifu.com.bd",
   name: "Sifat Ullah Sharkar",
   verification: "BWTCiTJXKr5HWGZr7cr-CnDrZIptjftoW8ldb4W5130", // Google Search Console: must stay on the home page
 };
