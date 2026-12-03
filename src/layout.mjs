@@ -1,5 +1,5 @@
 // The page shell shared by every page: head (SEO, share cards, structured data), top bar and footer.
-import { SITE, LINKS, PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES } from "./data.mjs";
+import { SITE, LINKS, PROFILES, PERSON, PAPER, VOLUNTEER, HERO_SCENES, JOBS } from "./data.mjs";
 import { esc } from "./html.mjs";
 import { svgIcon } from "./icons.mjs";
 import { readFileSync } from "node:fs";
@@ -19,6 +19,18 @@ export const FONTS_URLS = [
 export const abs = (path) => `${SITE.url}/${path.replace(/^\//, "")}`;
 export const ogPath = (name) => `/og/${name}.png`;
 
+// Work history as schema.org roles (title, employer, start and end month), read from JOBS, so search engines and
+// AI answers can state the jobs instead of guessing them from other profiles. "Mar 2025 – present" → 2025-03, no end.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const isoMonth = (s = "") => { const [m, y] = s.trim().split(" "), i = MONTHS.indexOf(m); return i < 0 || !y ? undefined : `${y}-${String(i + 1).padStart(2, "0")}`; };
+const jobRole = (j) => {
+  const [start, end] = j.when.split("–");
+  return {
+    "@type": "EmployeeRole", roleName: j.role, startDate: isoMonth(start), ...(isoMonth(end) && { endDate: isoMonth(end) }),
+    worksFor: { "@type": "Organization", name: j.org, ...(j.url && { url: j.url }), ...(j.where && { location: j.where }) },
+  };
+};
+
 // The Person node every page points to, so search engines tie all pages to one entity.
 export const personRef = { "@type": "Person", "@id": `${SITE.url}/#person`, name: PERSON.name, url: `${SITE.url}/` };
 export const personNode = {
@@ -27,7 +39,8 @@ export const personNode = {
   image: PERSON.avatar,
   jobTitle: PERSON.jobTitle,
   description: PERSON.description,
-  worksFor: { "@type": "Organization", name: PERSON.employer, url: LINKS.cocoon },
+  hasOccupation: { "@type": "Occupation", name: PERSON.jobTitle },
+  worksFor: JOBS.map(jobRole), // current job first; past ones carry an endDate
   address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "East West University" },
   memberOf: { "@type": "Organization", name: VOLUNTEER.org, url: VOLUNTEER.url, sameAs: [VOLUNTEER.github] },
